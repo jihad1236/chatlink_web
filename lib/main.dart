@@ -5,12 +5,14 @@ import 'core/theme/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/chat_repository.dart';
 import 'data/repositories/profile_repository.dart';
+import 'data/repositories/wallet_repository.dart';
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/providers/chat_provider.dart';
 import 'presentation/providers/connections_provider.dart';
 import 'presentation/providers/discovery_provider.dart';
 import 'presentation/providers/privacy_provider.dart';
 import 'presentation/providers/theme_provider.dart';
+import 'presentation/providers/wallet_provider.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/main_navigation_screen.dart';
 
@@ -27,12 +29,14 @@ class HeartLinkApp extends StatelessWidget {
     final authRepository = MockAuthRepository();
     final profileRepository = MockProfileRepository();
     final chatRepository = MockChatRepository();
+    final walletRepository = MockWalletRepository();
 
     return MultiProvider(
       providers: [
         Provider<AuthRepository>.value(value: authRepository),
         Provider<ProfileRepository>.value(value: profileRepository),
         Provider<ChatRepository>.value(value: chatRepository),
+        Provider<WalletRepository>.value(value: walletRepository),
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(),
         ),
@@ -50,6 +54,9 @@ class HeartLinkApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ChatProvider>(
           create: (_) => ChatProvider(chatRepository),
+        ),
+        ChangeNotifierProvider<WalletProvider>(
+          create: (_) => WalletProvider(walletRepository),
         ),
       ],
       child: Consumer2<ThemeProvider, AuthProvider>(

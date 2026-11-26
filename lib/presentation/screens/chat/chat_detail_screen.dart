@@ -6,6 +6,11 @@ import '../../../core/widgets/optimized_image.dart';
 import '../../../domain/models/chat_message.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/privacy_provider.dart';
+import '../../providers/wallet_provider.dart';
+import '../call/live_stream_screen.dart';
+import '../call/video_call_screen.dart';
+import '../call/voice_call_screen.dart';
+import '../wallet/insufficient_points_dialog.dart';
 
 class ChatDetailScreen extends StatefulWidget {
   final String userId;
@@ -129,6 +134,72 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ],
         ),
         actions: [
+          // Voice Call Button (100 Pts / min)
+          IconButton(
+            icon: const Icon(Icons.call_rounded, color: Colors.green),
+            tooltip: 'Voice Call (100 Pts/min)',
+            onPressed: () {
+              final wallet = context.read<WalletProvider>();
+              if (!wallet.canMakeCall) {
+                InsufficientPointsDialog.show(context, featureName: 'Voice Call');
+                return;
+              }
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => VoiceCallScreen(
+                    userId: widget.userId,
+                    userName: widget.userName,
+                    userAvatar: widget.userAvatar,
+                  ),
+                ),
+              );
+            },
+          ),
+          // Video Call Button (100 Pts / min)
+          IconButton(
+            icon: const Icon(Icons.videocam_rounded, color: AppConstants.primaryPink),
+            tooltip: 'HD Video Call (100 Pts/min)',
+            onPressed: () {
+              final wallet = context.read<WalletProvider>();
+              if (!wallet.canMakeCall) {
+                InsufficientPointsDialog.show(context, featureName: 'HD Video Call');
+                return;
+              }
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => VideoCallScreen(
+                    userId: widget.userId,
+                    userName: widget.userName,
+                    userAvatar: widget.userAvatar,
+                  ),
+                ),
+              );
+            },
+          ),
+          // Live Session Stream
+          IconButton(
+            icon: const Icon(Icons.live_tv_rounded, color: Colors.amber),
+            tooltip: 'Live Session Stream (100 Pts/min)',
+            onPressed: () {
+              final wallet = context.read<WalletProvider>();
+              if (!wallet.canMakeCall) {
+                InsufficientPointsDialog.show(context, featureName: 'Live Session Stream');
+                return;
+              }
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => LiveStreamScreen(
+                    hostName: widget.userName,
+                    hostAvatar: widget.userAvatar,
+                    streamTitle: 'Dating & Safety Talk',
+                  ),
+                ),
+              );
+            },
+          ),
           // Simulate Screenshot Alert Button (as highlighted in prompt & screenshots)
           IconButton(
             icon: const Icon(Icons.screenshot_outlined),

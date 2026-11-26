@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chat_link/data/repositories/auth_repository.dart';
 import 'package:chat_link/data/repositories/chat_repository.dart';
 import 'package:chat_link/data/repositories/profile_repository.dart';
+import 'package:chat_link/data/repositories/wallet_repository.dart';
 import 'package:chat_link/presentation/providers/auth_provider.dart';
 import 'package:chat_link/presentation/providers/chat_provider.dart';
 import 'package:chat_link/presentation/providers/connections_provider.dart';
 import 'package:chat_link/presentation/providers/discovery_provider.dart';
 import 'package:chat_link/presentation/providers/privacy_provider.dart';
+import 'package:chat_link/presentation/providers/wallet_provider.dart';
 
 void main() {
   group('PrivacyProvider Tests', () {
@@ -133,6 +135,124 @@ void main() {
       // Logout reverts to Guest
       await auth.logout();
       expect(auth.isGuest, true);
+    });
+  });
+
+  group('WalletProvider & Calling Points System Tests', () {
+    test('Initial 500 Welcome Signup Bonus Points & \$5.00 USD value', () async {
+      final repo = MockWalletRepository();
+      final wallet = WalletProvider(repo);
+
+      await Future.delayed(const Duration(milliseconds: 30));
+      expect(wallet.pointsBalance, 500);
+      expect(wallet.dollarBalance, 5.00);
+      expect(wallet.availableCallMinutes, 5); // 500 / 100 = 5 minutes
+      expect(wallet.canMakeCall, true);
+    });
+
+    test('Daily Check-in awards 10 Points with 20h cooldown', () async {
+      final repo = MockWalletRepository();
+      final wallet = WalletProvider(repo);
+      await Future.delayed(const Duration(milliseconds: 30));
+
+      // First claim should succeed (+10 points)
+      final success = await wallet.claimDailyBonus();
+      expect(success, true);
+      expect(wallet.pointsBalance, 510);
+      expect(wallet.canClaimDaily, false);
+
+      // Immediate second claim should fail due to cooldown
+      final secondClaim = await wallet.claimDailyBonus();
+      expect(secondClaim, false);
+      expect(wallet.pointsBalance, 510);
+    });
+
+    test('TopPay Indian payment gateway deposits INR and credits points', () async {
+      final repo = MockWalletRepository();
+      final wallet = WalletProvider(repo);
+      await Future.delayed(const Duration(milliseconds: 30));
+
+      final success = await wallet.depositTopPay(
+        points: 1000,
+        inrAmount: 850.0,
+        paymentMethod: 'TopPay UPI (Google Pay)',
+        utrNumber: 'TOPPAY_UTR_998877',
+      );
+
+      expect(success, true);
+      expect(wallet.pointsBalance, 1500); // 500 + 1000
+      expect(wallet.availableCallMinutes, 15);
+    });
+
+    test('Points Transfer to another user reduces sender balance', () async {
+      final repo = MockWalletRepository();
+      final wallet = WalletProvider(repo);
+      await Future.delayed(const Duration(milliseconds: 30));
+
+      final success = await wallet.transferPoints(
+        recipientName: 'Priya Sharma',
+        points: 150,
+        note: 'Coffee treat',
+      );
+
+      expect(success, true);
+      expect(wallet.pointsBalance, 350); // 500 - 150
+    });
+
+    test('Convert Points to USD Dollar cashout (100 Pts = \$1.00 USD)', () async {
+      final repo = MockWalletRepository();
+      final wallet = WalletProvider(repo);
+      await Future.delayed(const Duration(milliseconds: 30));
+
+      final success = await wallet.convertPointsToDollars(points: 200);
+      expect(success, true);
+      expect(wallet.pointsBalance, 300); // 500 - 200
+      expect(wallet.dollarBalance, 3.00);
+    });
+
+    test('Calling System deducts 100 Points per 1 Minute of call and enforces balance', () async {
+      final repo = MockWalletRepository();
+      final wallet = WalletProvider(repo);
+      await Future.delayed(const Duration(milliseconds: 30));
+
+      expect(wallet.pointsBalance, 500);
+      expect(wallet.canMakeCall, true);
+
+      // 1 minute of Voice Call deduction
+      final call1 = await wallet.deductCallMinute(
+        callType: 'Voice Call',
+        participantName: 'Priya Sharma',
+        durationMinutes: 1,
+      );
+      expect(call1, true);
+      expect(wallet.pointsBalance, 400); // 500 - 100
+
+      // 1 minute of Video Call deduction
+      final call2 = await wallet.deductCallMinute(
+        callType: 'Video Call',
+        participantName: 'Priya Sharma',
+        durationMinutes: 2,
+      );
+      expect(call2, true);
+      expect(wallet.pointsBalance, 300);
+
+      // 3 more minutes to reach 0 points
+      await wallet.deductCallMinute(callType: 'Video Call', participantName: 'Priya Sharma', durationMinutes: 3);
+      await wallet.deductCallMinute(callType: 'Video Call', participantName: 'Priya Sharma', durationMinutes: 4);
+      await wallet.deductCallMinute(callType: 'Video Call', participantName: 'Priya Sharma', durationMinutes: 5);
+
+      expect(wallet.pointsBalance, 0);
+      expect(wallet.availableCallMinutes, 0);
+      expect(wallet.canMakeCall, false); // Less than 100 points, cannot call!
+
+      // Attempting another call minute with 0 points fails
+      final callOut = await wallet.deductCallMinute(
+        callType: 'Video Call',
+        participantName: 'Priya Sharma',
+        durationMinutes: 6,
+      );
+      expect(callOut, false);
+      expect(wallet.pointsBalance, 0);
     });
   });
 }

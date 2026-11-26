@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/wallet_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,6 +32,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
+    final wallet = context.read<WalletProvider>();
+
     final success = await auth.register(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
@@ -40,6 +43,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
     if (!mounted) return;
     if (success) {
+      await wallet.awardSignupBonus();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('🎉 Welcome! 500 Welcome Bonus Points credited to your Wallet!'),
+          backgroundColor: AppConstants.primaryPink,
+          duration: Duration(seconds: 4),
+        ),
+      );
       Navigator.pop(context);
     }
   }
