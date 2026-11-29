@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/optimized_image.dart';
 import '../../providers/wallet_provider.dart';
@@ -87,9 +89,16 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.videocam_off_rounded, color: Colors.orangeAccent, size: 28),
+            Icon(
+              Icons.videocam_off_rounded,
+              color: Colors.orangeAccent,
+              size: 28,
+            ),
             SizedBox(width: 8),
-            Text('Video Call Ended', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Text(
+              'Video Call Ended',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
           ],
         ),
         content: Column(
@@ -109,7 +118,10 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
               ),
               child: Text(
                 'Video talk time: ${_formatDuration(_secondsElapsed)}\nPoints consumed: $_totalDeductedPoints Pts',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],
@@ -128,9 +140,21 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
               Navigator.pop(context);
               TopPayDepositDialog.show(context);
             },
-            icon: const Icon(Icons.account_balance_wallet_rounded, size: 16, color: Colors.white),
-            label: const Text('TopPay Deposit', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            style: ElevatedButton.styleFrom(backgroundColor: AppConstants.primaryPink),
+            icon: const Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 16,
+              color: Colors.white,
+            ),
+            label: const Text(
+              'TopPay Deposit',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppConstants.primaryPink,
+            ),
           ),
         ],
       ),
@@ -193,7 +217,10 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(20),
@@ -202,22 +229,36 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.monetization_on_rounded, color: Colors.amber, size: 16),
+                      const Icon(
+                        Icons.monetization_on_rounded,
+                        color: Colors.amber,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         '${wallet.pointsBalance} Pts',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '(${wallet.dollarBalanceFormatted})',
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     gradient: AppConstants.primaryGradient,
                     borderRadius: BorderRadius.circular(20),
@@ -232,11 +273,19 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.videocam_rounded, color: Colors.white, size: 15),
+                      Icon(
+                        Icons.videocam_rounded,
+                        color: Colors.white,
+                        size: 15,
+                      ),
                       SizedBox(width: 5),
                       Text(
                         '100 Pts / Min',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -263,7 +312,10 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black45,
                     borderRadius: BorderRadius.circular(12),
@@ -271,11 +323,19 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.fiber_manual_record, size: 8, color: AppConstants.onlineGreen),
+                      const Icon(
+                        Icons.fiber_manual_record,
+                        size: 8,
+                        color: AppConstants.onlineGreen,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         _formatDuration(_secondsElapsed),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -296,7 +356,10 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white38, width: 2),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 12),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 12,
+                  ),
                 ],
               ),
               clipBehavior: Clip.antiAlias,
@@ -305,7 +368,11 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                 children: [
                   if (_isCameraOff)
                     const Center(
-                      child: Icon(Icons.videocam_off, color: Colors.white54, size: 30),
+                      child: Icon(
+                        Icons.videocam_off,
+                        color: Colors.white54,
+                        size: 30,
+                      ),
                     )
                   else
                     const DecoratedBox(
@@ -320,9 +387,19 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.face_rounded, color: Colors.white70, size: 36),
+                            Icon(
+                              Icons.face_rounded,
+                              color: Colors.white70,
+                              size: 36,
+                            ),
                             SizedBox(height: 6),
-                            Text('You', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                            Text(
+                              'You',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -332,7 +409,10 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                     right: 6,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
                       child: Icon(
                         _isFrontCamera ? Icons.camera_front : Icons.camera_rear,
                         color: Colors.white,
@@ -356,7 +436,10 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                 if (wallet.pointsBalance < 200)
                   Container(
                     margin: const EdgeInsets.only(bottom: 16),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black87,
                       borderRadius: BorderRadius.circular(16),
@@ -367,25 +450,40 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 16),
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.amber,
+                              size: 16,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Low balance! Add points to continue',
-                              style: TextStyle(color: Colors.amber, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: Colors.amber,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
                         InkWell(
                           onTap: () => TopPayDepositDialog.show(context),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: AppConstants.primaryPink,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Text(
                               '+ TopPay',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                         ),
@@ -397,13 +495,17 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _buildVideoControlButton(
-                      icon: _isMuted ? Icons.mic_off_rounded : Icons.mic_rounded,
+                      icon: _isMuted
+                          ? Icons.mic_off_rounded
+                          : Icons.mic_rounded,
                       isActive: _isMuted,
                       label: _isMuted ? 'Muted' : 'Mic',
                       onTap: () => setState(() => _isMuted = !_isMuted),
                     ),
                     _buildVideoControlButton(
-                      icon: _isCameraOff ? Icons.videocam_off_rounded : Icons.videocam_rounded,
+                      icon: _isCameraOff
+                          ? Icons.videocam_off_rounded
+                          : Icons.videocam_rounded,
                       isActive: _isCameraOff,
                       label: _isCameraOff ? 'Cam Off' : 'Cam',
                       onTap: () => setState(() => _isCameraOff = !_isCameraOff),
@@ -412,12 +514,13 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                       icon: Icons.flip_camera_ios_rounded,
                       isActive: false,
                       label: 'Flip',
-                      onTap: () => setState(() => _isFrontCamera = !_isFrontCamera),
+                      onTap: () =>
+                          setState(() => _isFrontCamera = !_isFrontCamera),
                     ),
                     _buildVideoControlButton(
                       icon: Icons.account_balance_wallet_rounded,
                       isActive: false,
-                      label: 'TopPay',
+                      label: 'Wallet',
                       color: Colors.amber,
                       onTap: () => TopPayDepositDialog.show(context),
                     ),
@@ -430,12 +533,18 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Video call ended. Total: ${_formatDuration(_secondsElapsed)} ($_totalDeductedPoints Pts)'),
+                            content: Text(
+                              'Video call ended. Total: ${_formatDuration(_secondsElapsed)} ($_totalDeductedPoints Pts)',
+                            ),
                             duration: const Duration(seconds: 2),
                           ),
                         );
                       },
-                      child: const Icon(Icons.call_end_rounded, color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.call_end_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                   ],
                 ),
@@ -478,7 +587,11 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );

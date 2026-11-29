@@ -197,8 +197,8 @@ class AppConstants {
   );
 
   static const UserProfile currentUser = UserProfile(
-    id: 'user_alex',
-    name: 'Alex Johnson',
+    id: 'user_test',
+    name: 'Test User',
     age: 24,
     bio: 'Explorer of life, software engineer, and foodie. Safety and mutual respect first!',
     location: 'Delhi',
@@ -208,8 +208,8 @@ class AppConstants {
     tags: ['Tech', 'Music', 'Cooking', 'Travel'],
     isOnline: true,
     distance: '0 km',
-    gender: 'Other',
-    email: 'alex@heartlink.app',
+    gender: 'Male',
+    email: 'test123@gmail.com',
     role: UserRole.user,
   );
 
@@ -226,7 +226,7 @@ class AppConstants {
     isOnline: true,
     distance: 'HQ',
     gender: 'Other',
-    email: 'admin@heartlink.app',
+    email: 'admin@gmail.com',
     role: UserRole.admin,
   );
 }

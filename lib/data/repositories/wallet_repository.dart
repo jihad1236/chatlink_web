@@ -61,7 +61,8 @@ class MockWalletRepository implements WalletRepository {
   Future<double> getDollarBalance() async => _dollarBalance;
 
   @override
-  Future<List<WalletTransaction>> getTransactions() async => List.unmodifiable(_transactions);
+  Future<List<WalletTransaction>> getTransactions() async =>
+      List.unmodifiable(_transactions);
 
   @override
   Future<DateTime?> getLastDailyClaimDate() async => _lastDailyClaimDate;
@@ -125,15 +126,23 @@ class MockWalletRepository implements WalletRepository {
     _pointsBalance += points;
     _dollarBalance = _pointsBalance * 0.01;
 
+    final cleanMethod = paymentMethod
+        .replaceAll('TopPay ', '')
+        .replaceAll('Indian ', '')
+        .replaceAll('TopPay', '')
+        .trim();
+
     _transactions.insert(
       0,
       WalletTransaction(
-        id: 'tx_toppay_${DateTime.now().millisecondsSinceEpoch}',
-        title: '📥 Indian TopPay Deposit',
-        description: 'Credited $points Points via $paymentMethod (₹$inrAmount)',
+        id: 'tx_deposit_${DateTime.now().millisecondsSinceEpoch}',
+        title: 'Deposit',
+        description: cleanMethod.isNotEmpty
+            ? 'Credited $points Points via $cleanMethod'
+            : 'Credited $points Points to wallet',
         points: points,
         dollarAmount: points * 0.01,
-        type: TransactionType.topPayDeposit,
+        type: TransactionType.deposit,
         timestamp: DateTime.now(),
         status: 'Completed',
         referenceId: utrNumber,
@@ -158,7 +167,9 @@ class MockWalletRepository implements WalletRepository {
       WalletTransaction(
         id: 'tx_transfer_${DateTime.now().millisecondsSinceEpoch}',
         title: '💸 Transferred to $recipientName',
-        description: note?.isNotEmpty == true ? 'Note: $note' : 'Peer-to-peer points transfer',
+        description: note?.isNotEmpty == true
+            ? 'Note: $note'
+            : 'Peer-to-peer points transfer',
         points: -points,
         dollarAmount: -(points * 0.01),
         type: TransactionType.transferSent,
@@ -183,7 +194,8 @@ class MockWalletRepository implements WalletRepository {
       WalletTransaction(
         id: 'tx_convert_${DateTime.now().millisecondsSinceEpoch}',
         title: '🔄 Converted to Dollar (\$USD)',
-        description: 'Exchanged $points Points for \$${usdConverted.toStringAsFixed(2)} USD cashout',
+        description:
+            'Exchanged $points Points for \$${usdConverted.toStringAsFixed(2)} USD cashout',
         points: -points,
         dollarAmount: usdConverted,
         type: TransactionType.convertedToUsd,
@@ -217,8 +229,8 @@ class MockWalletRepository implements WalletRepository {
         type: callType.toLowerCase().contains('video')
             ? TransactionType.videoCallDeduction
             : (callType.toLowerCase().contains('live')
-                ? TransactionType.liveStreamDeduction
-                : TransactionType.callDeduction),
+                  ? TransactionType.liveStreamDeduction
+                  : TransactionType.callDeduction),
         timestamp: DateTime.now(),
         status: 'Completed',
       ),

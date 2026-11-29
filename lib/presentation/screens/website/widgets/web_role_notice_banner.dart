@@ -107,7 +107,7 @@ class WebRoleNoticeBanner extends StatelessWidget {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '👋 Welcome to HeartLink! Browsing in Guest Mode.',
+                          '👋 Browsing in Guest Mode: Explore verified singles freely. Sign in to like, chat, and connect!',
                           style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -150,7 +150,7 @@ class WebRoleNoticeBanner extends StatelessWidget {
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
-                      '👋 Welcome to HeartLink! You are browsing in Guest Mode. Experience verified dating online or download our mobile app.',
+                      '👋 Browsing in Guest Mode: Explore verified singles freely. Sign in with test123@gmail.com / Password123@ to like, chat, make calls, and connect!',
                       style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),

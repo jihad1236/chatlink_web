@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -52,7 +54,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
   ];
 
   int _selectedIndex = 1; // 1000 Points selected by default
-  String _selectedPaymentMethod = 'TopPay UPI (GPay / PhonePe / Paytm)';
+  String _selectedPaymentMethod = 'UPI (GPay / PhonePe / Paytm)';
   bool _isProcessing = false;
   bool _isSuccess = false;
   String _generatedUtr = '';
@@ -60,10 +62,10 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
   void _processTopPayDeposit() async {
     setState(() => _isProcessing = true);
 
-    // Simulate TopPay Indian secure banking handshake
+    // Simulate secure banking handshake
     await Future.delayed(const Duration(milliseconds: 1400));
     final pkg = _packages[_selectedIndex];
-    final randomUtr = 'TOPPAY_${Random().nextInt(899999) + 100000}IND';
+    final randomUtr = 'DEP_${Random().nextInt(899999) + 100000}';
 
     if (!mounted) return;
     final wallet = context.read<WalletProvider>();
@@ -101,17 +103,25 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 color: Color(0xFFE8F5E9),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle_rounded, color: Colors.green, size: 54),
+              child: const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.green,
+                size: 54,
+              ),
             ),
             const SizedBox(height: 16),
             const Text(
-              'TopPay Payment Successful!',
+              'Payment Successful!',
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
               '+${pkg['points']} Points Credited to Your Wallet',
-              style: const TextStyle(color: AppConstants.primaryPink, fontWeight: FontWeight.bold, fontSize: 15),
+              style: const TextStyle(
+                color: AppConstants.primaryPink,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
             ),
             const SizedBox(height: 12),
             Container(
@@ -126,11 +136,17 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 children: [
                   _buildReceiptRow('Amount Paid:', '₹${pkg['inr']} INR'),
                   const SizedBox(height: 4),
-                  _buildReceiptRow('TopPay UTR:', _generatedUtr),
+                  _buildReceiptRow('Deposit UTR:', _generatedUtr),
                   const SizedBox(height: 4),
-                  _buildReceiptRow('Payment Mode:', _selectedPaymentMethod.split(' ').first),
+                  _buildReceiptRow(
+                    'Payment Mode:',
+                    _selectedPaymentMethod.split(' ').first,
+                  ),
                   const SizedBox(height: 4),
-                  _buildReceiptRow('Calling Talk Time:', '≈ ${pkg['minutes']} mins (100 Pts/min)'),
+                  _buildReceiptRow(
+                    'Calling Talk Time:',
+                    '≈ ${pkg['minutes']} mins (100 Pts/min)',
+                  ),
                 ],
               ),
             ),
@@ -141,10 +157,18 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppConstants.primaryPink,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                child: const Text('Start Calling & Enjoy', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Start Calling & Enjoy',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ],
@@ -179,7 +203,11 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                         ),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.flash_on_rounded, color: Colors.white, size: 22),
+                      child: const Icon(
+                        Icons.flash_on_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -189,16 +217,26 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                           const Row(
                             children: [
                               Text(
-                                'Indian TopPay',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                                'Deposit with INR',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
                               SizedBox(width: 6),
-                              Icon(Icons.verified_rounded, color: Colors.blueAccent, size: 16),
+                              Icon(
+                                Icons.verified_rounded,
+                                color: Colors.blueAccent,
+                                size: 16,
+                              ),
                             ],
                           ),
                           Text(
                             'Instant UPI & INR Points Deposit Gateway',
-                            style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.black54),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark ? Colors.white60 : Colors.black54,
+                            ),
                           ),
                         ],
                       ),
@@ -213,20 +251,33 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
 
                 // Rate Banner: 100 points = 1 min
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppConstants.primaryPink.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppConstants.primaryPink.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppConstants.primaryPink.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, color: AppConstants.primaryPink, size: 16),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: AppConstants.primaryPink,
+                        size: 16,
+                      ),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Calling Rate: 100 Points = 1 Minute of Voice / Video Call',
-                          style: TextStyle(color: AppConstants.primaryPink, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: AppConstants.primaryPink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -234,7 +285,10 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Select Points Package', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const Text(
+                  'Select Points Package',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
                 const SizedBox(height: 10),
 
                 // Points Packages Grid / List
@@ -246,22 +300,33 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                     borderRadius: BorderRadius.circular(14),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppConstants.primaryPink.withValues(alpha: 0.12)
-                            : (isDark ? const Color(0xFF241538) : const Color(0xFFF8FAFC)),
+                            : (isDark
+                                  ? const Color(0xFF241538)
+                                  : const Color(0xFFF8FAFC)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isSelected ? AppConstants.primaryPink : (isDark ? Colors.white12 : Colors.black12),
+                          color: isSelected
+                              ? AppConstants.primaryPink
+                              : (isDark ? Colors.white12 : Colors.black12),
                           width: isSelected ? 1.8 : 1.0,
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(
-                            isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                            color: isSelected ? AppConstants.primaryPink : Colors.grey,
+                            isSelected
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_off,
+                            color: isSelected
+                                ? AppConstants.primaryPink
+                                : Colors.grey,
                             size: 20,
                           ),
                           const SizedBox(width: 10),
@@ -270,11 +335,19 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                             children: [
                               Text(
                                 '${pkg['points']} Points',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                               Text(
                                 '${pkg['label']} • ${pkg['tag']}',
-                                style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : Colors.black54),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDark
+                                      ? Colors.white60
+                                      : Colors.black54,
+                                ),
                               ),
                             ],
                           ),
@@ -284,7 +357,9 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
-                              color: isSelected ? AppConstants.primaryPink : (isDark ? Colors.white : Colors.black87),
+                              color: isSelected
+                                  ? AppConstants.primaryPink
+                                  : (isDark ? Colors.white : Colors.black87),
                             ),
                           ),
                         ],
@@ -294,56 +369,88 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 }),
 
                 const SizedBox(height: 14),
-                const Text('Choose TopPay Payment Method', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const Text(
+                  'Choose Payment Method',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
                 const SizedBox(height: 8),
 
                 // Payment Method Selector
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF241538) : const Color(0xFFF8FAFC),
+                    color: isDark
+                        ? const Color(0xFF241538)
+                        : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
+                    border: Border.all(
+                      color: isDark ? Colors.white12 : Colors.black12,
+                    ),
                   ),
                   child: DropdownButton<String>(
                     value: _selectedPaymentMethod,
                     isExpanded: true,
                     underline: const SizedBox.shrink(),
-                    dropdownColor: isDark ? const Color(0xFF241538) : Colors.white,
+                    dropdownColor: isDark
+                        ? const Color(0xFF241538)
+                        : Colors.white,
                     items: const [
                       DropdownMenuItem(
-                        value: 'TopPay UPI (GPay / PhonePe / Paytm)',
+                        value: 'UPI (GPay / PhonePe / Paytm)',
                         child: Row(
                           children: [
-                            Icon(Icons.qr_code_2_rounded, color: Colors.blueAccent, size: 18),
+                            Icon(
+                              Icons.qr_code_2_rounded,
+                              color: Colors.blueAccent,
+                              size: 18,
+                            ),
                             SizedBox(width: 8),
-                            Text('TopPay UPI (GPay / PhonePe / Paytm)', style: TextStyle(fontSize: 12)),
+                            Text(
+                              'UPI (GPay / PhonePe / Paytm)',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ],
                         ),
                       ),
                       DropdownMenuItem(
-                        value: 'TopPay NetBanking (SBI / HDFC / ICICI / Axis)',
+                        value: 'NetBanking (SBI / HDFC / ICICI / Axis)',
                         child: Row(
                           children: [
-                            Icon(Icons.account_balance_rounded, color: Colors.green, size: 18),
+                            Icon(
+                              Icons.account_balance_rounded,
+                              color: Colors.green,
+                              size: 18,
+                            ),
                             SizedBox(width: 8),
-                            Text('TopPay NetBanking (SBI / HDFC / ICICI)', style: TextStyle(fontSize: 12)),
+                            Text(
+                              'NetBanking (SBI / HDFC / ICICI)',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ],
                         ),
                       ),
                       DropdownMenuItem(
-                        value: 'TopPay RuPay / Debit & Credit Card',
+                        value: 'RuPay / Debit & Credit Card',
                         child: Row(
                           children: [
-                            Icon(Icons.credit_card_rounded, color: Colors.deepOrange, size: 18),
+                            Icon(
+                              Icons.credit_card_rounded,
+                              color: Colors.deepOrange,
+                              size: 18,
+                            ),
                             SizedBox(width: 8),
-                            Text('TopPay RuPay / Debit & Credit Card', style: TextStyle(fontSize: 12)),
+                            Text(
+                              'RuPay / Debit & Credit Card',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ],
                         ),
                       ),
                     ],
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedPaymentMethod = val);
+                      if (val != null) {
+                        setState(() => _selectedPaymentMethod = val);
+                      }
                     },
                   ),
                 ),
@@ -357,20 +464,39 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                     onPressed: _isProcessing ? null : _processTopPayDeposit,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppConstants.primaryPink,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     child: _isProcessing
                         ? const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)),
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              ),
                               SizedBox(width: 12),
-                              Text('Processing TopPay Gateway...', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                              Text(
+                                'Processing Deposit...',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           )
                         : Text(
                             'Pay ₹${selectedPkg['inr']} & Deposit ${selectedPkg['points']} Pts',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
                   ),
                 ),
@@ -387,7 +513,10 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        ),
       ],
     );
   }

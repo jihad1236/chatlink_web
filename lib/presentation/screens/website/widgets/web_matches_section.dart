@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/login_required_dialog.dart';
 import '../../../../core/widgets/optimized_image.dart';
 import '../../../../domain/models/match_item.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../providers/connections_provider.dart';
+import '../../auth/login_screen.dart';
 import '../../chat/chat_detail_screen.dart';
 
 class WebMatchesSection extends StatelessWidget {
@@ -17,6 +20,7 @@ class WebMatchesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connections = context.watch<ConnectionsProvider>();
+    final auth = context.watch<AuthProvider>();
     final matches = connections.matches;
     final isMobile = MediaQuery.sizeOf(context).width < 600;
 
@@ -42,6 +46,48 @@ class WebMatchesSection extends StatelessWidget {
                 color: isDark ? Colors.white60 : const Color(0xFF475569),
               ),
             ),
+            if (auth.isGuest) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF28133C) : const Color(0xFFFFF0F5),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppConstants.primaryPink.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.lock_person_rounded, color: AppConstants.primaryPink, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Guest Mode: You can view matches, but must sign in to start chatting.',
+                        style: TextStyle(
+                          fontSize: isMobile ? 11 : 13,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : AppConstants.textDarkPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const LoginScreen()),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppConstants.primaryPink,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: const Text('Sign In', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             ...matches.map((m) => WebConnectionCard(match: m, isDark: isDark)),
           ],
@@ -125,6 +171,7 @@ class WebConnectionCard extends StatelessWidget {
         ),
         trailing: ElevatedButton(
           onPressed: () {
+            if (!checkAuthOrPromptLogin(context, action: 'chat with matches')) return;
             Navigator.push(
               context,
               MaterialPageRoute(

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../presentation/providers/auth_provider.dart';
 import '../constants/app_constants.dart';
 
 class DownloadAppDialog extends StatelessWidget {
@@ -13,6 +15,10 @@ class DownloadAppDialog extends StatelessWidget {
   }
 
   static void triggerLaunchPopupIfGuest(BuildContext context) {
+    try {
+      final auth = context.read<AuthProvider>();
+      if (!auth.isGuest) return;
+    } catch (_) {}
     if (_hasLaunchedPopup) return;
     _hasLaunchedPopup = true;
     Future.delayed(const Duration(milliseconds: 700), () {

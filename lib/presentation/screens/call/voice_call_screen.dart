@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/optimized_image.dart';
 import '../../providers/wallet_provider.dart';
@@ -22,7 +24,8 @@ class VoiceCallScreen extends StatefulWidget {
   State<VoiceCallScreen> createState() => _VoiceCallScreenState();
 }
 
-class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProviderStateMixin {
+class _VoiceCallScreenState extends State<VoiceCallScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
   Timer? _callTimer;
   int _secondsElapsed = 0;
@@ -92,9 +95,16 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent, size: 28),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.orangeAccent,
+              size: 28,
+            ),
             SizedBox(width: 8),
-            Text('Call Ended', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Text(
+              'Call Ended',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
           ],
         ),
         content: Column(
@@ -114,7 +124,10 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
               ),
               child: Text(
                 'Call duration: ${_formatDuration(_secondsElapsed)}\nPoints spent: $_totalDeductedPoints Pts',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],
@@ -133,9 +146,21 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
               Navigator.pop(context);
               TopPayDepositDialog.show(context);
             },
-            icon: const Icon(Icons.account_balance_wallet_rounded, size: 16, color: Colors.white),
-            label: const Text('TopPay Deposit', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            style: ElevatedButton.styleFrom(backgroundColor: AppConstants.primaryPink),
+            icon: const Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 16,
+              color: Colors.white,
+            ),
+            label: const Text(
+              'TopPay Deposit',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppConstants.primaryPink,
+            ),
           ),
         ],
       ),
@@ -173,7 +198,10 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white12,
                       borderRadius: BorderRadius.circular(20),
@@ -182,29 +210,47 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.monetization_on_rounded, color: Colors.amber, size: 16),
+                        const Icon(
+                          Icons.monetization_on_rounded,
+                          color: Colors.amber,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           '${wallet.pointsBalance} Pts',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(width: 4),
                         Text(
                           '(${wallet.dollarBalanceFormatted})',
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       gradient: AppConstants.primaryGradient,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
                       '100 Pts / Min',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
@@ -228,7 +274,9 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                             height: 170 * scale,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppConstants.primaryPink.withValues(alpha: 0.15 * (1 - _pulseController.value)),
+                              color: AppConstants.primaryPink.withValues(
+                                alpha: 0.15 * (1 - _pulseController.value),
+                              ),
                             ),
                           ),
                           Container(
@@ -273,33 +321,52 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black45,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       'Encrypted HD Voice Call • $_totalDeductedPoints Pts used',
-                      style: const TextStyle(color: Colors.white60, fontSize: 11),
+                      style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                   if (wallet.pointsBalance < 200) ...[
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.amber.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.warning_rounded, color: Colors.amber, size: 14),
+                          Icon(
+                            Icons.warning_rounded,
+                            color: Colors.amber,
+                            size: 14,
+                          ),
                           SizedBox(width: 6),
                           Text(
                             'Low balance! Call will end when points reach 0.',
-                            style: TextStyle(color: Colors.amber, fontSize: 11, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: Colors.amber,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
@@ -324,7 +391,9 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                     onTap: () => setState(() => _isMuted = !_isMuted),
                   ),
                   _buildCallControlButton(
-                    icon: _isSpeakerOn ? Icons.volume_up_rounded : Icons.volume_down_rounded,
+                    icon: _isSpeakerOn
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_down_rounded,
                     isActive: _isSpeakerOn,
                     label: 'Speaker',
                     onTap: () => setState(() => _isSpeakerOn = !_isSpeakerOn),
@@ -332,7 +401,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                   _buildCallControlButton(
                     icon: Icons.account_balance_wallet_rounded,
                     isActive: false,
-                    label: 'TopPay',
+                    label: 'Wallet',
                     color: Colors.amber,
                     onTap: () => TopPayDepositDialog.show(context),
                   ),
@@ -345,12 +414,18 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Call ended. Total: ${_formatDuration(_secondsElapsed)} ($_totalDeductedPoints Pts)'),
+                          content: Text(
+                            'Call ended. Total: ${_formatDuration(_secondsElapsed)} ($_totalDeductedPoints Pts)',
+                          ),
                           duration: const Duration(seconds: 2),
                         ),
                       );
                     },
-                    child: const Icon(Icons.call_end_rounded, color: Colors.white, size: 30),
+                    child: const Icon(
+                      Icons.call_end_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
                   ),
                 ],
               ),
@@ -392,7 +467,11 @@ class _VoiceCallScreenState extends State<VoiceCallScreen> with SingleTickerProv
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );

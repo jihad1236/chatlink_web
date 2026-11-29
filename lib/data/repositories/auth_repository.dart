@@ -22,6 +22,9 @@ class MockAuthRepository implements AuthRepository {
   // 1st entry starts as Guest Explorer as requested!
   UserProfile? _currentUser = AppConstants.guestUser;
 
+  // In-memory store for newly registered accounts: email -> (password, profile)
+  final Map<String, ({String password, UserProfile profile})> _registeredAccounts = {};
+
   @override
   Future<UserProfile?> getCurrentUser() async {
     return _currentUser;
@@ -30,17 +33,31 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<UserProfile> loginWithEmail(String email, String password) async {
     final lower = email.toLowerCase().trim();
-    if (lower.contains('admin')) {
+    final pwd = password.trim();
+
+    // 1. Admin Credential: admin@gmail.com -> Admin123@ (or fallback admin@heartlink.app / admin123)
+    if ((lower == 'admin@gmail.com' && pwd == 'Admin123@') ||
+        (lower == 'admin@heartlink.app' && pwd == 'admin123')) {
       _currentUser = AppConstants.adminUser;
       return _currentUser!;
     }
 
-    _currentUser = AppConstants.currentUser.copyWith(
-      name: email.split('@').first,
-      email: email,
-      role: UserRole.user,
-    );
-    return _currentUser!;
+    // 2. User Credential: test123@gmail.com -> Password123@ (or fallback alex@heartlink.app / secret123)
+    if ((lower == 'test123@gmail.com' && pwd == 'Password123@') ||
+        (lower == 'alex@heartlink.app' && pwd == 'secret123')) {
+      _currentUser = AppConstants.currentUser;
+      return _currentUser!;
+    }
+
+    // 3. Registered Accounts
+    final reg = _registeredAccounts[lower];
+    if (reg != null && reg.password == pwd) {
+      _currentUser = reg.profile;
+      return _currentUser!;
+    }
+
+    // Invalid credentials
+    throw Exception('Invalid email or password. Please verify your credentials.');
   }
 
   @override
@@ -69,10 +86,10 @@ class MockAuthRepository implements AuthRepository {
     required int age,
     required String gender,
   }) async {
-    _currentUser = UserProfile(
+    final newUser = UserProfile(
       id: 'user_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
-      email: email,
+      email: email.trim(),
       age: age,
       bio: 'New HeartLink member looking for meaningful connections.',
       location: 'Delhi',
@@ -84,6 +101,14 @@ class MockAuthRepository implements AuthRepository {
       isOnline: true,
       role: UserRole.user,
     );
+
+    // Save so user can log in later with these credentials
+    _registeredAccounts[email.toLowerCase().trim()] = (
+      password: password.trim(),
+      profile: newUser,
+    );
+
+    _currentUser = newUser;
     return _currentUser!;
   }
 

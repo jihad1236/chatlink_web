@@ -4,6 +4,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/wallet_provider.dart';
+import '../main_navigation_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -47,12 +48,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('🎉 Welcome! 500 Welcome Bonus Points credited to your Wallet!'),
+          content: Text('🎉 Welcome to HeartLink! 500 Bonus Points credited to your Wallet!'),
           backgroundColor: AppConstants.primaryPink,
           duration: Duration(seconds: 4),
         ),
       );
-      Navigator.pop(context);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        (route) => false,
+      );
     }
   }
 
@@ -158,6 +162,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         flex: 3,
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedGender,
+                          isExpanded: true,
                           decoration: InputDecoration(
                             labelText: 'Gender',
                             prefixIcon: const Icon(Icons.transgender, color: AppConstants.primaryPink),

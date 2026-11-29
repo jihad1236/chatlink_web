@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/login_required_dialog.dart';
 import '../../../providers/discovery_provider.dart';
 import 'web_dating_card.dart';
 
@@ -31,7 +32,10 @@ class WebSwipeDeckSection extends StatelessWidget {
               const Text('You have reviewed all current profiles!', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
               ElevatedButton(
-                onPressed: discovery.reset,
+                onPressed: () {
+                  if (!checkAuthOrPromptLogin(context, action: 'reset profile deck')) return;
+                  discovery.reset();
+                },
                 style: ElevatedButton.styleFrom(backgroundColor: AppConstants.primaryPink),
                 child: const Text('Reset Deck', style: TextStyle(color: Colors.white)),
               ),
@@ -60,28 +64,40 @@ class WebSwipeDeckSection extends StatelessWidget {
                 _buildDeckActionButton(
                   icon: Icons.replay_rounded,
                   color: const Color(0xFFFFB300),
-                  onPressed: discovery.canRewind ? discovery.rewind : null,
+                  onPressed: () {
+                    if (!checkAuthOrPromptLogin(context, action: 'rewind profiles')) return;
+                    if (discovery.canRewind) discovery.rewind();
+                  },
                   size: isMobile ? 44 : 50,
                 ),
                 SizedBox(width: isMobile ? 12 : 16),
                 _buildDeckActionButton(
                   icon: Icons.close_rounded,
                   color: const Color(0xFFFF3366),
-                  onPressed: discovery.swipePass,
+                  onPressed: () {
+                    if (!checkAuthOrPromptLogin(context, action: 'pass on profiles')) return;
+                    discovery.swipePass();
+                  },
                   size: isMobile ? 52 : 60,
                 ),
                 SizedBox(width: isMobile ? 12 : 16),
                 _buildDeckActionButton(
                   icon: Icons.star_rounded,
                   color: const Color(0xFF2979FF),
-                  onPressed: discovery.swipeSuperLike,
+                  onPressed: () {
+                    if (!checkAuthOrPromptLogin(context, action: 'super-like profiles')) return;
+                    discovery.swipeSuperLike();
+                  },
                   size: isMobile ? 44 : 50,
                 ),
                 SizedBox(width: isMobile ? 12 : 16),
                 _buildDeckActionButton(
                   icon: Icons.favorite_rounded,
                   color: const Color(0xFF00E676),
-                  onPressed: discovery.swipeLike,
+                  onPressed: () {
+                    if (!checkAuthOrPromptLogin(context, action: 'like profiles')) return;
+                    discovery.swipeLike();
+                  },
                   size: isMobile ? 52 : 60,
                 ),
               ],

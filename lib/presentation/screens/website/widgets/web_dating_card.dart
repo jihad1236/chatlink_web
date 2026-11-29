@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/login_required_dialog.dart';
 import '../../../../core/widgets/optimized_image.dart';
 import '../../../../core/widgets/trust_badge.dart';
 import '../../../../domain/models/user_profile.dart';
@@ -187,6 +188,7 @@ class WebDatingCard extends StatelessWidget {
                         ),
                         child: ElevatedButton.icon(
                           onPressed: () {
+                            if (!checkAuthOrPromptLogin(context, action: 'like and connect with ${profile.name}')) return;
                             context.read<DiscoveryProvider>().swipeLike();
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -227,6 +229,7 @@ class WebDatingCard extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         tooltip: 'Voice Call (100 Pts/min)',
                         onPressed: () {
+                          if (!checkAuthOrPromptLogin(context, action: 'make voice calls')) return;
                           final wallet = context.read<WalletProvider>();
                           if (!wallet.canMakeCall) {
                             InsufficientPointsDialog.show(context, featureName: 'Voice Call');
@@ -260,6 +263,7 @@ class WebDatingCard extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         tooltip: 'Video Call (100 Pts/min)',
                         onPressed: () {
+                          if (!checkAuthOrPromptLogin(context, action: 'make video calls')) return;
                           final wallet = context.read<WalletProvider>();
                           if (!wallet.canMakeCall) {
                             InsufficientPointsDialog.show(context, featureName: 'Video Call');
@@ -291,6 +295,7 @@ class WebDatingCard extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         tooltip: 'Direct Chat',
                         onPressed: () {
+                          if (!checkAuthOrPromptLogin(context, action: 'send direct messages to ${profile.name}')) return;
                           Navigator.push(
                             context,
                             MaterialPageRoute(

@@ -110,21 +110,27 @@ void main() {
       expect(auth.isGuest, true);
       expect(auth.isAdmin, false);
 
-      // Login with Admin credentials
-      await auth.loginWithEmail('admin@heartlink.app', 'admin123');
+      // Login with Admin credentials (admin@gmail.com / Admin123@)
+      final adminLogin = await auth.loginWithEmail('admin@gmail.com', 'Admin123@');
+      expect(adminLogin, true);
       expect(auth.isAdmin, true);
       expect(auth.isGuest, false);
 
-      // Login with User credentials
-      await auth.loginWithEmail('alex@heartlink.app', 'secret123');
+      // Login with User credentials (test123@gmail.com / Password123@)
+      final userLogin = await auth.loginWithEmail('test123@gmail.com', 'Password123@');
+      expect(userLogin, true);
       expect(auth.isRegularUser, true);
       expect(auth.isAdmin, false);
-      expect(auth.currentUser?.name, 'alex');
+      expect(auth.currentUser?.name, 'Test User');
+
+      // Invalid login fails
+      final failLogin = await auth.loginWithEmail('wrong@gmail.com', 'badpass');
+      expect(failLogin, false);
 
       // Login as User Demo
       await auth.loginAsDemo();
       expect(auth.isRegularUser, true);
-      expect(auth.currentUser?.name, 'Alex Johnson');
+      expect(auth.currentUser?.name, 'Test User');
 
       // Edit Profile
       final updated = auth.currentUser!.copyWith(name: 'Alex The Great', bio: 'Updated bio');
@@ -135,6 +141,31 @@ void main() {
       // Logout reverts to Guest
       await auth.logout();
       expect(auth.isGuest, true);
+    });
+
+    test('New user registration and re-login with credentials verification', () async {
+      final repo = MockAuthRepository();
+      final auth = AuthProvider(repo);
+
+      await auth.register(
+        name: 'Jane Doe',
+        email: 'jane@example.com',
+        password: 'Password123@',
+        age: 25,
+        gender: 'Female',
+      );
+      expect(auth.isAuthenticated, true);
+      expect(auth.isGuest, false);
+      expect(auth.currentUser?.name, 'Jane Doe');
+
+      // Logout back to guest
+      await auth.logout();
+      expect(auth.isGuest, true);
+
+      // Login again with newly registered account credentials
+      final reLogin = await auth.loginWithEmail('jane@example.com', 'Password123@');
+      expect(reLogin, true);
+      expect(auth.currentUser?.name, 'Jane Doe');
     });
   });
 
@@ -167,7 +198,7 @@ void main() {
       expect(wallet.pointsBalance, 510);
     });
 
-    test('TopPay Indian payment gateway deposits INR and credits points', () async {
+    test('Payment gateway deposits INR, credits points, and records Deposit in history', () async {
       final repo = MockWalletRepository();
       final wallet = WalletProvider(repo);
       await Future.delayed(const Duration(milliseconds: 30));
@@ -175,13 +206,18 @@ void main() {
       final success = await wallet.depositTopPay(
         points: 1000,
         inrAmount: 850.0,
-        paymentMethod: 'TopPay UPI (Google Pay)',
-        utrNumber: 'TOPPAY_UTR_998877',
+        paymentMethod: 'UPI (Google Pay)',
+        utrNumber: 'UTR_998877',
       );
 
       expect(success, true);
       expect(wallet.pointsBalance, 1500); // 500 + 1000
       expect(wallet.availableCallMinutes, 15);
+
+      final latestTx = wallet.transactions.first;
+      expect(latestTx.title, 'Deposit');
+      expect(latestTx.title.contains('Indian TopPay'), false);
+      expect(latestTx.description.contains('Indian TopPay'), false);
     });
 
     test('Points Transfer to another user reduces sender balance', () async {

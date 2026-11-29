@@ -13,7 +13,6 @@ import 'presentation/providers/discovery_provider.dart';
 import 'presentation/providers/privacy_provider.dart';
 import 'presentation/providers/theme_provider.dart';
 import 'presentation/providers/wallet_provider.dart';
-import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/main_navigation_screen.dart';
 
 void main() {
@@ -67,9 +66,7 @@ class HeartLinkApp extends StatelessWidget {
             theme: AppTheme.lightTheme(),
             darkTheme: AppTheme.darkTheme(),
             themeMode: themeProv.themeMode,
-            home: authProv.isAuthenticated
-                ? const MainNavigationScreen()
-                : const LoginScreen(),
+            home: const MainNavigationScreen(),
           );
         },
       ),

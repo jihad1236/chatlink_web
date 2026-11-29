@@ -1,6 +1,7 @@
 enum TransactionType {
   signupBonus,
   dailyReward,
+  deposit,
   topPayDeposit,
   callDeduction,
   videoCallDeduction,

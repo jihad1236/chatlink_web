@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/download_app_dialog.dart';
+import '../../../../core/widgets/login_required_dialog.dart';
 import '../../../../core/widgets/optimized_image.dart';
 import '../../../../domain/models/user_profile.dart';
 import '../../../providers/auth_provider.dart';
@@ -36,7 +37,7 @@ class WebTopNav extends StatelessWidget {
     final isMobile = screenWidth < 680;
     final showDesktopLinks = screenWidth >= 1080;
     final showGetAppBtn = screenWidth >= 960;
-    final showSignInBtn = screenWidth >= 900;
+    final showSignInBtn = screenWidth >= 520;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: isUltraNarrow ? 4 : (isMobile ? 8 : 24)),
@@ -138,6 +139,7 @@ class WebTopNav extends StatelessWidget {
             builder: (context, wallet, _) {
               return InkWell(
                 onTap: () {
+                  if (!checkAuthOrPromptLogin(context, action: 'access your wallet and points')) return;
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const WalletScreen()),
@@ -265,6 +267,17 @@ class WebTopNav extends StatelessWidget {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
               },
               child: const Text('Sign In', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            ),
+            const SizedBox(width: 4),
+          ] else ...[
+            IconButton(
+              tooltip: 'Sign In',
+              icon: const Icon(Icons.login_rounded, size: 18, color: AppConstants.primaryPink),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              onPressed: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+              },
             ),
             const SizedBox(width: 4),
           ],

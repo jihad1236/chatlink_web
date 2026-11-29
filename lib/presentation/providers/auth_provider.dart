@@ -7,17 +7,19 @@ class AuthProvider extends ChangeNotifier {
   final AuthRepository _authRepository;
   UserProfile? _currentUser = AppConstants.guestUser;
   bool _isLoading = false;
+  String? _errorMessage;
 
   AuthProvider(this._authRepository) {
     _init();
   }
 
   UserProfile? get currentUser => _currentUser;
-  bool get isAuthenticated => _currentUser != null;
-  bool get isGuest => _currentUser?.isGuest ?? true;
+  bool get isAuthenticated => _currentUser != null && !_currentUser!.isGuest;
+  bool get isGuest => _currentUser == null || _currentUser!.isGuest;
   bool get isAdmin => _currentUser?.isAdmin ?? false;
   bool get isRegularUser => _currentUser?.isRegularUser ?? false;
   bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   Future<void> _init() async {
     final user = await _authRepository.getCurrentUser();
@@ -29,14 +31,16 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> loginWithEmail(String email, String password) async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
     try {
       _currentUser = await _authRepository.loginWithEmail(email, password);
       _isLoading = false;
       notifyListeners();
       return true;
-    } catch (_) {
+    } catch (e) {
       _isLoading = false;
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
       notifyListeners();
       return false;
     }
@@ -44,6 +48,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> loginAsDemo() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
     _currentUser = await _authRepository.loginAsDemo();
     _isLoading = false;
@@ -53,6 +58,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> loginAsGuest() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
     _currentUser = await _authRepository.loginAsGuest();
     _isLoading = false;
@@ -62,6 +68,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> loginAsAdmin() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
     _currentUser = await _authRepository.loginAsAdmin();
     _isLoading = false;
@@ -77,6 +84,7 @@ class AuthProvider extends ChangeNotifier {
     required String gender,
   }) async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
     try {
       _currentUser = await _authRepository.registerUser(
@@ -89,8 +97,9 @@ class AuthProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return true;
-    } catch (_) {
+    } catch (e) {
       _isLoading = false;
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
       notifyListeners();
       return false;
     }

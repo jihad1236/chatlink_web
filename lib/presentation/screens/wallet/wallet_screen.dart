@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../domain/models/wallet_transaction.dart';
@@ -27,15 +28,24 @@ class _WalletScreenState extends State<WalletScreen> {
     final filteredTransactions = wallet.transactions.where((tx) {
       if (_selectedFilter == 'All') return true;
       if (_selectedFilter == 'Deposits') return tx.isCredit;
-      if (_selectedFilter == 'Calls') return tx.title.contains('Call') || tx.title.contains('Live');
-      if (_selectedFilter == 'Rewards') return tx.title.contains('Bonus') || tx.title.contains('Reward');
+      if (_selectedFilter == 'Calls') {
+        return tx.title.contains('Call') || tx.title.contains('Live');
+      }
+      if (_selectedFilter == 'Rewards') {
+        return tx.title.contains('Bonus') || tx.title.contains('Reward');
+      }
       return true;
     }).toList();
 
     return Scaffold(
-      backgroundColor: isDark ? AppConstants.darkBackground : AppConstants.lightBackground,
+      backgroundColor: isDark
+          ? AppConstants.darkBackground
+          : AppConstants.lightBackground,
       appBar: AppBar(
-        title: const Text('HeartLink Wallet & Points', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text(
+          'HeartLink Wallet & Points',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         elevation: 0,
       ),
       body: WebContentWrapper(
@@ -77,17 +87,26 @@ class _WalletScreenState extends State<WalletScreen> {
                   alignment: Alignment.center,
                   child: Column(
                     children: [
-                      const Icon(Icons.receipt_long_rounded, size: 48, color: Colors.grey),
+                      const Icon(
+                        Icons.receipt_long_rounded,
+                        size: 48,
+                        color: Colors.grey,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         'No $_selectedFilter transactions yet.',
-                        style: const TextStyle(color: Colors.grey, fontSize: 14),
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
                       ),
                     ],
                   ),
                 )
               else
-                ...filteredTransactions.map((tx) => _buildTransactionTile(tx, isDark)),
+                ...filteredTransactions.map(
+                  (tx) => _buildTransactionTile(tx, isDark),
+                ),
             ],
           ),
         ),
@@ -95,7 +114,11 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Widget _buildMainBalanceCard(BuildContext context, WalletProvider wallet, bool isDark) {
+  Widget _buildMainBalanceCard(
+    BuildContext context,
+    WalletProvider wallet,
+    bool isDark,
+  ) {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -105,7 +128,10 @@ class _WalletScreenState extends State<WalletScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppConstants.primaryPink.withValues(alpha: 0.4), width: 1.5),
+        border: Border.all(
+          color: AppConstants.primaryPink.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: AppConstants.primaryPink.withValues(alpha: 0.25),
@@ -128,29 +154,22 @@ class _WalletScreenState extends State<WalletScreen> {
                       color: AppConstants.primaryPink.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.monetization_on_rounded, color: Colors.amber, size: 24),
+                    child: const Icon(
+                      Icons.monetization_on_rounded,
+                      color: Colors.amber,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   const Text(
                     'Available Points',
-                    style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white12,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.flash_on_rounded, color: AppConstants.accentOrange, size: 14),
-                    SizedBox(width: 4),
-                    Text('Indian TopPay Enabled', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                  ],
-                ),
               ),
             ],
           ),
@@ -173,7 +192,11 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(width: 8),
               const Text(
                 'Points',
-                style: TextStyle(color: AppConstants.primaryPink, fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppConstants.primaryPink,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -182,11 +205,19 @@ class _WalletScreenState extends State<WalletScreen> {
           // Dollar Equivalent
           Row(
             children: [
-              const Icon(Icons.currency_exchange_rounded, color: Color(0xFF00E676), size: 16),
+              const Icon(
+                Icons.currency_exchange_rounded,
+                color: Color(0xFF00E676),
+                size: 16,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Real Value: ${wallet.dollarBalanceFormatted} USD',
-                style: const TextStyle(color: Color(0xFF00E676), fontSize: 14, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Color(0xFF00E676),
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(width: 10),
               const Text(
@@ -206,12 +237,20 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(width: 8),
               Text(
                 '${wallet.availableCallMinutes} Minutes of HD Calls Available',
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const Spacer(),
               const Text(
                 '100 Pts/Min',
-                style: TextStyle(color: AppConstants.primaryPink, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppConstants.primaryPink,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -220,7 +259,11 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Widget _buildQuickActionsRow(BuildContext context, WalletProvider wallet, bool isDark) {
+  Widget _buildQuickActionsRow(
+    BuildContext context,
+    WalletProvider wallet,
+    bool isDark,
+  ) {
     return Wrap(
       spacing: 10,
       runSpacing: 10,
@@ -228,8 +271,10 @@ class _WalletScreenState extends State<WalletScreen> {
       children: [
         _buildActionButton(
           icon: Icons.add_circle_outline_rounded,
-          gradient: const LinearGradient(colors: [Color(0xFF00B0FF), Color(0xFF00E676)]),
-          title: 'TopPay Deposit',
+          gradient: const LinearGradient(
+            colors: [Color(0xFF00B0FF), Color(0xFF00E676)],
+          ),
+          title: 'Deposit',
           subtitle: 'UPI & INR',
           onTap: () => TopPayDepositDialog.show(context),
         ),
@@ -242,7 +287,9 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
         _buildActionButton(
           icon: Icons.currency_exchange_rounded,
-          gradient: const LinearGradient(colors: [Color(0xFF00E676), Color(0xFF00897B)]),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF00E676), Color(0xFF00897B)],
+          ),
           title: 'Convert to \$',
           subtitle: 'USD Cashout',
           onTap: () => ConvertDollarsDialog.show(context),
@@ -251,12 +298,18 @@ class _WalletScreenState extends State<WalletScreen> {
           icon: Icons.card_giftcard_rounded,
           gradient: AppConstants.orangeGradient,
           title: 'Daily Bonus',
-          subtitle: wallet.canClaimDaily ? '+10 Points Ready!' : wallet.timeUntilNextDailyClaim,
+          subtitle: wallet.canClaimDaily
+              ? '+10 Points Ready!'
+              : wallet.timeUntilNextDailyClaim,
           badge: wallet.canClaimDaily ? 'NEW' : null,
           onTap: () async {
             if (!wallet.canClaimDaily) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Next reward in: ${wallet.timeUntilNextDailyClaim}')),
+                SnackBar(
+                  content: Text(
+                    'Next reward in: ${wallet.timeUntilNextDailyClaim}',
+                  ),
+                ),
               );
               return;
             }
@@ -264,7 +317,9 @@ class _WalletScreenState extends State<WalletScreen> {
             if (success && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('🎁 +10 Points claimed! Added to your balance.'),
+                  content: Text(
+                    '🎁 +10 Points claimed! Added to your balance.',
+                  ),
                   backgroundColor: AppConstants.primaryPink,
                 ),
               );
@@ -290,9 +345,13 @@ class _WalletScreenState extends State<WalletScreen> {
         width: 155,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E112B) : Colors.white,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF1E112B)
+              : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppConstants.primaryPink.withValues(alpha: 0.2)),
+          border: Border.all(
+            color: AppConstants.primaryPink.withValues(alpha: 0.2),
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -317,12 +376,22 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
                 if (badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.redAccent,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      badge,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -344,13 +413,19 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Widget _buildCallingRatesBanner(BuildContext context, WalletProvider wallet, bool isDark) {
+  Widget _buildCallingRatesBanner(
+    BuildContext context,
+    WalletProvider wallet,
+    bool isDark,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1A1125) : const Color(0xFFFDF2F7),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppConstants.primaryPink.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: AppConstants.primaryPink.withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         children: [
@@ -360,7 +435,11 @@ class _WalletScreenState extends State<WalletScreen> {
               gradient: AppConstants.primaryGradient,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.phone_in_talk_rounded, color: Colors.white, size: 24),
+            child: const Icon(
+              Icons.phone_in_talk_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 14),
           const Expanded(
@@ -397,7 +476,10 @@ class _WalletScreenState extends State<WalletScreen> {
         underline: const SizedBox.shrink(),
         dropdownColor: isDark ? const Color(0xFF221634) : Colors.white,
         items: ['All', 'Deposits', 'Calls', 'Rewards'].map((f) {
-          return DropdownMenuItem(value: f, child: Text(f, style: const TextStyle(fontSize: 12)));
+          return DropdownMenuItem(
+            value: f,
+            child: Text(f, style: const TextStyle(fontSize: 12)),
+          );
         }).toList(),
         onChanged: (val) {
           if (val != null) setState(() => _selectedFilter = val);
@@ -407,24 +489,41 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Widget _buildTransactionTile(WalletTransaction tx, bool isDark) {
+    final displayTitle = tx.title
+        .replaceAll('Indian TopPay Deposit', 'Deposit')
+        .replaceAll('TopPay Deposit', 'Deposit')
+        .replaceAll('📥 Indian TopPay', '📥 Deposit')
+        .replaceAll('Indian TopPay', 'Deposit');
+
+    final displayDescription = tx.description
+        .replaceAll('TopPay ', '')
+        .replaceAll('Indian ', '')
+        .replaceAll('TopPay', '');
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: isDark ? AppConstants.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
+        border: Border.all(
+          color: isDark ? Colors.white10 : const Color(0xFFF1F5F9),
+        ),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: (tx.isCredit ? Colors.green : Colors.redAccent).withValues(alpha: 0.12),
+              color: (tx.isCredit ? Colors.green : Colors.redAccent).withValues(
+                alpha: 0.12,
+              ),
               shape: BoxShape.circle,
             ),
             child: Icon(
-              tx.isCredit ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
+              tx.isCredit
+                  ? Icons.arrow_downward_rounded
+                  : Icons.arrow_upward_rounded,
               color: tx.isCredit ? Colors.green : Colors.redAccent,
               size: 18,
             ),
@@ -435,14 +534,17 @@ class _WalletScreenState extends State<WalletScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tx.title,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  displayTitle,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  tx.description,
+                  displayDescription,
                   style: const TextStyle(fontSize: 11, color: Colors.grey),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
