@@ -62,60 +62,13 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       final errorMsg =
           auth.errorMessage ??
-          'Invalid credentials. Please use test123@gmail.com / Password123@ for User, or admin@gmail.com / Admin123@ for Admin.';
+          'Invalid email or password. Please check your credentials and try again.';
       scaffoldMessenger.showSnackBar(
         SnackBar(
           content: Text(errorMsg),
           backgroundColor: Colors.redAccent,
           duration: const Duration(seconds: 4),
         ),
-      );
-    }
-  }
-
-  void _handleDemoLogin() async {
-    final auth = context.read<AuthProvider>();
-    final navigator = Navigator.of(context);
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final success = await auth.loginWithEmail(
-      'test123@gmail.com',
-      'Password123@',
-    );
-    if (!mounted) return;
-    if (success) {
-      scaffoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text('Signed in as ${auth.currentUser?.name}!'),
-          backgroundColor: AppConstants.primaryPink,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-      if (navigator.canPop()) {
-        navigator.pop();
-      } else {
-        navigator.pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-        );
-      }
-    }
-  }
-
-  void _handleAdminLogin() async {
-    final auth = context.read<AuthProvider>();
-    final navigator = Navigator.of(context);
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final success = await auth.loginWithEmail('admin@gmail.com', 'Admin123@');
-    if (!mounted) return;
-    if (success) {
-      scaffoldMessenger.showSnackBar(
-        const SnackBar(
-          content: Text('Signed in as Shivam Administrator!'),
-          backgroundColor: Colors.redAccent,
-          duration: Duration(seconds: 3),
-        ),
-      );
-      navigator.pushReplacement(
-        MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
       );
     }
   }
