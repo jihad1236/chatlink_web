@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../../core/widgets/optimized_image.dart';
 import '../../../domain/models/chat_message.dart';
 import '../../providers/chat_provider.dart';
@@ -68,7 +70,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     final privacy = context.read<PrivacyProvider>();
     final chat = context.read<ChatProvider>();
 
-    chat.sendMessage(text, emergencySafeWord: privacy.settings.emergencySafeWord);
+    chat.sendMessage(
+      text,
+      emergencySafeWord: privacy.settings.emergencySafeWord,
+    );
     _textController.clear();
 
     Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
@@ -119,13 +124,18 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 children: [
                   Text(
                     widget.userName,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
                     widget.isOnline ? 'Active now' : 'Offline',
                     style: TextStyle(
                       fontSize: 12,
-                      color: widget.isOnline ? AppConstants.onlineGreen : Colors.grey,
+                      color: widget.isOnline
+                          ? AppConstants.onlineGreen
+                          : Colors.grey,
                     ),
                   ),
                 ],
@@ -136,12 +146,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         actions: [
           // Voice Call Button (100 Pts / min)
           IconButton(
-            icon: const Icon(Icons.call_rounded, color: Colors.green),
+            icon: const AppAssetIcon(AppIcons.telephoneCall, size: 22),
             tooltip: 'Voice Call (100 Pts/min)',
             onPressed: () {
               final wallet = context.read<WalletProvider>();
               if (!wallet.canMakeCall) {
-                InsufficientPointsDialog.show(context, featureName: 'Voice Call');
+                InsufficientPointsDialog.show(
+                  context,
+                  featureName: 'Voice Call',
+                );
                 return;
               }
               Navigator.push(
@@ -158,12 +171,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ),
           // Video Call Button (100 Pts / min)
           IconButton(
-            icon: const Icon(Icons.videocam_rounded, color: AppConstants.primaryPink),
+            icon: const AppAssetIcon(AppIcons.videoCalling, size: 22),
             tooltip: 'HD Video Call (100 Pts/min)',
             onPressed: () {
               final wallet = context.read<WalletProvider>();
               if (!wallet.canMakeCall) {
-                InsufficientPointsDialog.show(context, featureName: 'HD Video Call');
+                InsufficientPointsDialog.show(
+                  context,
+                  featureName: 'HD Video Call',
+                );
                 return;
               }
               Navigator.push(
@@ -185,7 +201,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             onPressed: () {
               final wallet = context.read<WalletProvider>();
               if (!wallet.canMakeCall) {
-                InsufficientPointsDialog.show(context, featureName: 'Live Session Stream');
+                InsufficientPointsDialog.show(
+                  context,
+                  featureName: 'Live Session Stream',
+                );
                 return;
               }
               Navigator.push(
@@ -216,7 +235,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ),
           // Safety Shield Info
           IconButton(
-            icon: const Icon(Icons.shield_rounded, color: AppConstants.primaryPink),
+            icon: const AppAssetIcon(AppIcons.security, size: 22),
             tooltip: 'Safety & Protection Info',
             onPressed: () => _showSafetyInfo(context, settings),
           ),
@@ -241,16 +260,23 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               if (settings.nightSafetyMode)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   color: const Color(0xFF673AB7).withValues(alpha: 0.15),
                   child: const Row(
                     children: [
-                      Icon(Icons.nightlight_round, size: 16, color: Color(0xFF9C27B0)),
+                      AppAssetIcon(AppIcons.moon, size: 16),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Night Safety Mode is ON: Protects you from unwanted late-night pings.',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF9C27B0), fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9C27B0),
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -261,7 +287,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               if (settings.disappearingMessages)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   color: Colors.amber.withValues(alpha: 0.1),
                   child: const Row(
                     children: [
@@ -281,7 +310,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               Expanded(
                 child: ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final msg = messages[index];
@@ -295,7 +327,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               // Typing indicator
               if (chat.isTyping && !settings.hideTypingIndicator)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 4,
+                  ),
                   child: Row(
                     children: [
                       Text(
@@ -319,7 +354,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     );
   }
 
-  Widget _buildMessageBubble(BuildContext context, ChatMessage msg, bool isDark) {
+  Widget _buildMessageBubble(
+    BuildContext context,
+    ChatMessage msg,
+    bool isDark,
+  ) {
     if (msg.type == MessageType.screenshotAlert) {
       return Container(
         margin: const EdgeInsets.symmetric(vertical: 10),
@@ -331,7 +370,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Color(0xFFE65100), size: 22),
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Color(0xFFE65100),
+              size: 22,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -361,7 +404,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           gradient: isMe ? AppConstants.primaryGradient : null,
-          color: isMe ? null : (isDark ? AppConstants.darkCard : const Color(0xFFF1F5F9)),
+          color: isMe
+              ? null
+              : (isDark ? AppConstants.darkCard : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(18),
             topRight: const Radius.circular(18),
@@ -377,13 +422,17 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ],
         ),
         child: Column(
-          crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               msg.text,
               style: TextStyle(
-                color: isMe ? Colors.white : (isDark ? Colors.white : Colors.black87),
+                color: isMe
+                    ? Colors.white
+                    : (isDark ? Colors.white : Colors.black87),
                 fontSize: 15,
               ),
             ),
@@ -400,7 +449,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 ),
                 if (isMe) ...[
                   const SizedBox(width: 4),
-                  const Icon(Icons.done_all_rounded, size: 14, color: Colors.white70),
+                  const Icon(
+                    Icons.done_all_rounded,
+                    size: 14,
+                    color: Colors.white70,
+                  ),
                 ],
               ],
             ),
@@ -428,7 +481,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF221733) : const Color(0xFFF8FAFC),
+                  color: isDark
+                      ? const Color(0xFF221733)
+                      : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: TextField(
@@ -436,10 +491,14 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   onSubmitted: (_) => _sendMessage(),
                   decoration: const InputDecoration(
-                    hintText: 'Type a message (or safe word "heartlink sos")...',
+                    hintText:
+                        'Type a message (or safe word "heartlink sos")...',
                     hintStyle: TextStyle(fontSize: 13, color: Colors.grey),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
                   ),
                 ),
               ),
@@ -451,7 +510,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 gradient: AppConstants.primaryGradient,
               ),
               child: IconButton(
-                icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.send_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 onPressed: _sendMessage,
               ),
             ),
@@ -476,24 +539,36 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.security_rounded, color: AppConstants.primaryPink),
+                  AppAssetIcon(AppIcons.security, size: 20),
                   SizedBox(width: 8),
-                  Text('HeartLink Smart Chat Safety', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(
+                    'HeartLink Smart Chat Safety',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               const Text('• Phone numbers are masked by default.'),
               const SizedBox(height: 6),
-              const Text('• Screenshot Alerts immediately warn you if images or chats are captured.'),
+              const Text(
+                '• Screenshot Alerts immediately warn you if images or chats are captured.',
+              ),
               const SizedBox(height: 6),
-              const Text('• Emergency Safe Word: Type "heartlink sos" at any time to block and trigger safe reporting.'),
+              const Text(
+                '• Emergency Safe Word: Type "heartlink sos" at any time to block and trigger safe reporting.',
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(backgroundColor: AppConstants.primaryPink),
-                  child: const Text('Close', style: TextStyle(color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppConstants.primaryPink,
+                  ),
+                  child: const Text(
+                    'Close',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ),
             ],
@@ -513,7 +588,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             children: [
               Icon(Icons.warning_rounded, color: Colors.redAccent, size: 28),
               SizedBox(width: 8),
-              Text('Emergency SOS Triggered', style: TextStyle(color: Colors.white)),
+              Text(
+                'Emergency SOS Triggered',
+                style: TextStyle(color: Colors.white),
+              ),
             ],
           ),
           content: Text(
@@ -527,8 +605,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 Navigator.pop(ctx);
                 Navigator.pop(context); // Exit chat
               },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-              child: const Text('Exit Chat & Block', style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+              ),
+              child: const Text(
+                'Exit Chat & Block',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );

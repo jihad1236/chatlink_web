@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../../core/widgets/download_app_dialog.dart';
 import '../../../core/widgets/optimized_image.dart';
 import '../../../core/widgets/trust_badge.dart';
@@ -29,12 +30,14 @@ class ProfileScreen extends StatelessWidget {
         title: const Text('My Profile', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: Icon(themeProv.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+            icon: themeProv.isDarkMode
+                ? const Icon(Icons.light_mode_rounded)
+                : const AppAssetIcon(AppIcons.moon, size: 22),
             tooltip: 'Toggle Theme',
             onPressed: themeProv.toggleTheme,
           ),
           IconButton(
-            icon: const Icon(Icons.shield_outlined),
+            icon: const AppAssetIcon(AppIcons.security, size: 22),
             tooltip: 'Privacy & Safety',
             onPressed: () {
               Navigator.push(
@@ -218,7 +221,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.verified_rounded, color: AppConstants.primaryPink, size: 20),
+                      AppAssetIcon(AppIcons.verify, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Verified Profile Status',
@@ -288,7 +291,7 @@ class ProfileScreen extends StatelessWidget {
 
             // Quick Navigation options
             ListTile(
-              leading: const Icon(Icons.shield_outlined, color: AppConstants.primaryPink),
+              leading: const AppAssetIcon(AppIcons.security, size: 24),
               title: const Text('Privacy & Safety Settings'),
               subtitle: const Text('Incognito mode, screenshot alerts, safe word'),
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -305,10 +308,12 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             ListTile(
-              leading: Icon(
-                themeProv.isDarkMode ? Icons.light_mode : Icons.dark_mode,
-                color: AppConstants.accentOrange,
-              ),
+              leading: themeProv.isDarkMode
+                  ? const Icon(
+                      Icons.light_mode,
+                      color: AppConstants.accentOrange,
+                    )
+                  : const AppAssetIcon(AppIcons.moon, size: 24),
               title: Text('Theme: ${themeProv.isDarkMode ? "Dark Neon Mode" : "Light Blush Mode"}'),
               subtitle: const Text('Switch visual appearance anytime'),
               trailing: Switch(

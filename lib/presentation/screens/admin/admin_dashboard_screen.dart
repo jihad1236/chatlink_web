@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../../core/widgets/optimized_image.dart';
 import '../../../core/widgets/trust_badge.dart';
 import '../../providers/auth_provider.dart';
@@ -122,6 +123,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   title: 'Verified Badges Issued',
                   value: '1,120',
                   icon: Icons.verified_user_rounded,
+                  assetIconPath: AppIcons.verify,
                   color: AppConstants.verifiedGold,
                   isDark: isDark,
                 ),
@@ -129,6 +131,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   title: 'Security Incidents',
                   value: '3 Pending',
                   icon: Icons.security_rounded,
+                  assetIconPath: AppIcons.security,
                   color: Colors.redAccent,
                   isDark: isDark,
                 ),
@@ -288,7 +291,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.shield_outlined, size: 14, color: AppConstants.primaryPink),
+                                AppAssetIcon(AppIcons.security, size: 14),
                                 SizedBox(width: 4),
                                 Text('Trust Badge', style: TextStyle(color: AppConstants.primaryPink, fontSize: 11, fontWeight: FontWeight.bold)),
                               ],
@@ -365,6 +368,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     required String title,
     required String value,
     required IconData icon,
+    String? assetIconPath,
     required Color color,
     required bool isDark,
   }) {
@@ -384,7 +388,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               color: color.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: assetIconPath != null
+                ? AppAssetIcon(assetIconPath, size: 24)
+                : Icon(icon, color: color, size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(

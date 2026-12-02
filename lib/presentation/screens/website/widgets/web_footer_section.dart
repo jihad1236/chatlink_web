@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_constants.dart';
 
 class WebFooterSection extends StatelessWidget {
   final bool isDark;
 
-  const WebFooterSection({
-    super.key,
-    required this.isDark,
-  });
+  const WebFooterSection({super.key, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -24,23 +22,10 @@ class WebFooterSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: AppConstants.primaryGradient,
-                    ),
-                    child: const Icon(Icons.favorite, color: Colors.white, size: 18),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppConstants.appName,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppConstants.textDarkPrimary,
-                    ),
+                  Image.asset(
+                    'assets/images/HeartLink Glossy Heart Logo.png',
+
+                    height: 80,
                   ),
                 ],
               ),

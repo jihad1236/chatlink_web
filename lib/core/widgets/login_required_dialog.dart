@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../presentation/providers/auth_provider.dart';
 import '../../presentation/screens/auth/login_screen.dart';
 import '../../presentation/screens/auth/register_screen.dart';
@@ -23,10 +24,7 @@ bool checkAuthOrPromptLogin(
 class LoginRequiredDialog extends StatelessWidget {
   final String action;
 
-  const LoginRequiredDialog({
-    super.key,
-    required this.action,
-  });
+  const LoginRequiredDialog({super.key, required this.action});
 
   static Future<void> show(
     BuildContext context, {
@@ -53,10 +51,7 @@ class LoginRequiredDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1B0E2B) : Colors.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: AppConstants.primaryPink,
-            width: 1.8,
-          ),
+          border: Border.all(color: AppConstants.primaryPink, width: 1.8),
           boxShadow: [
             BoxShadow(
               color: AppConstants.primaryPink.withValues(alpha: 0.35),
@@ -122,52 +117,13 @@ class LoginRequiredDialog extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  color: isDark ? Colors.white70 : AppConstants.textDarkSecondary,
+                  color: isDark
+                      ? Colors.white70
+                      : AppConstants.textDarkSecondary,
                   height: 1.45,
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Credentials Quick Hint
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF28133C) : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF4C206A) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.info_outline_rounded, size: 16, color: AppConstants.primaryPink),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Available Demo Credentials:',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : AppConstants.textDarkPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '• User: test123@gmail.com  (Password: Password123@)\n• Admin: admin@gmail.com  (Password: Admin123@)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.white70 : AppConstants.textDarkSecondary,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
 
               // Sign In Button
               Container(
@@ -192,15 +148,25 @@ class LoginRequiredDialog extends StatelessWidget {
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                     );
                   },
-                  icon: const Icon(Icons.login_rounded, color: Colors.white, size: 18),
+                  icon: const Icon(
+                    Icons.login_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                   label: const Text(
                     'Sign In Now',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ),
@@ -215,15 +181,28 @@ class LoginRequiredDialog extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => const RegisterScreen()),
                   );
                 },
-                icon: const Icon(Icons.person_add_rounded, size: 16, color: AppConstants.primaryPink),
+                icon: const Icon(
+                  Icons.person_add_rounded,
+                  size: 16,
+                  color: AppConstants.primaryPink,
+                ),
                 label: const Text(
                   'Create Free Account',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppConstants.primaryPink),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppConstants.primaryPink,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 44),
-                  side: const BorderSide(color: AppConstants.primaryPink, width: 1.2),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  side: const BorderSide(
+                    color: AppConstants.primaryPink,
+                    width: 1.2,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),

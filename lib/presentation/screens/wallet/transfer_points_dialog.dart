@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../providers/wallet_provider.dart';
 
 class TransferPointsDialog extends StatefulWidget {
@@ -201,7 +202,10 @@ class _TransferPointsDialogState extends State<TransferPointsDialog> {
                   controller: _noteController,
                   decoration: InputDecoration(
                     labelText: 'Optional message / note',
-                    prefixIcon: const Icon(Icons.chat_bubble_outline, size: 18),
+                    prefixIcon: const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: AppAssetIcon(AppIcons.chat, size: 18),
+                    ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   ),

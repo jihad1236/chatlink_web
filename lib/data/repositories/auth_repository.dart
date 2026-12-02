@@ -93,7 +93,7 @@ class MockAuthRepository implements AuthRepository {
       age: age,
       bio: 'New HeartLink member looking for meaningful connections.',
       location: 'Delhi',
-      imagePath: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+      imagePath: 'https://images.pexels.com/photos/28943474/pexels-photo-28943474/free-photo-of-elegant-woman-in-orange-sari-with-traditional-attire.jpeg?auto=compress&cs=tinysrgb&w=600',
       verificationStatus: 'Pending Verification',
       trustLevel: 'LOW TRUST',
       gender: gender,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/models/user_profile.dart';
 
 class AppConstants {
@@ -70,7 +71,7 @@ class AppConstants {
       age: 23,
       bio: 'Chai lover, book worm aur thodi si crazy. Life mein adventure chahiye!',
       location: 'Delhi',
-      imagePath: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+      imagePath: 'https://images.pexels.com/photos/28943474/pexels-photo-28943474/free-photo-of-elegant-woman-in-orange-sari-with-traditional-attire.jpeg?auto=compress&cs=tinysrgb&w=600',
       verificationStatus: 'Moderate • Verified',
       trustLevel: 'VERIFIED',
       tags: ['Serious', 'Reading', 'Travel', 'Cooking'],
@@ -112,7 +113,7 @@ class AppConstants {
       age: 22,
       bio: 'Artist, cat mom, and classical dancer. Seeking someone who appreciates art and kindness.',
       location: 'Delhi',
-      imagePath: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
+      imagePath: 'https://images.pexels.com/photos/38520226/pexels-photo-38520226/free-photo-of-young-woman-in-traditional-red-sari-outdoors.jpeg?auto=compress&cs=tinysrgb&w=600',
       verificationStatus: 'High • Verified',
       trustLevel: 'HIGH TRUST',
       tags: ['Art', 'Cats', 'Dance', 'Design'],
@@ -140,7 +141,7 @@ class AppConstants {
       age: 23,
       bio: 'Foodie exploring street food around the world. Let’s talk philosophy, travel and memes.',
       location: 'Hyderabad',
-      imagePath: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
+      imagePath: 'https://images.pexels.com/photos/15675903/pexels-photo-15675903/free-photo-of-smiling-woman-in-traditional-clothing.jpeg?auto=compress&cs=tinysrgb&w=600',
       verificationStatus: 'Moderate • Verified',
       trustLevel: 'VERIFIED',
       tags: ['Foodie', 'Travel', 'Philosophy', 'Memes'],
@@ -154,7 +155,7 @@ class AppConstants {
       age: 24,
       bio: 'Marine biologist & scuba enthusiast. Sunset walks on the beach and acoustic music.',
       location: 'Goa',
-      imagePath: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+      imagePath: 'https://images.pexels.com/photos/27719401/pexels-photo-27719401/free-photo-of-a-woman-in-a-colorful-sari-holding-an-umbrella.jpeg?auto=compress&cs=tinysrgb&w=600',
       verificationStatus: 'High • Verified',
       trustLevel: 'HIGH TRUST',
       tags: ['Scuba', 'Beach', 'Biology', 'Sunsets'],

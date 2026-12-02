@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'app_asset_icon.dart';
 
 class CustomToggleTile extends StatelessWidget {
   final IconData icon;
+  final String? assetIconPath;
   final Color iconColor;
   final Color? iconBgColor;
   final String title;
@@ -15,6 +17,7 @@ class CustomToggleTile extends StatelessWidget {
   const CustomToggleTile({
     super.key,
     required this.icon,
+    this.assetIconPath,
     required this.iconColor,
     this.iconBgColor,
     required this.title,
@@ -48,7 +51,9 @@ class CustomToggleTile extends StatelessWidget {
                 color: defaultIconBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: iconColor, size: 22),
+              child: assetIconPath != null
+                  ? Center(child: AppAssetIcon(assetIconPath!, size: 22))
+                  : Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(

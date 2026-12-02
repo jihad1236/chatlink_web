@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/responsive_layout.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../../domain/models/wallet_transaction.dart';
 import '../../providers/wallet_provider.dart';
 import 'convert_dollars_dialog.dart';
@@ -233,7 +234,7 @@ class _WalletScreenState extends State<WalletScreen> {
           // Call Minutes Available
           Row(
             children: [
-              const Icon(Icons.call_rounded, color: Colors.white70, size: 16),
+              const AppAssetIcon(AppIcons.telephoneCall, size: 17),
               const SizedBox(width: 8),
               Text(
                 '${wallet.availableCallMinutes} Minutes of HD Calls Available',
@@ -435,11 +436,7 @@ class _WalletScreenState extends State<WalletScreen> {
               gradient: AppConstants.primaryGradient,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
-              Icons.phone_in_talk_rounded,
-              color: Colors.white,
-              size: 24,
-            ),
+            child: const AppAssetIcon(AppIcons.telephoneCall, size: 24),
           ),
           const SizedBox(width: 14),
           const Expanded(

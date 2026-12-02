@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_asset_icon.dart';
 
 class TrustBadge extends StatelessWidget {
   final String status;
@@ -14,21 +15,21 @@ class TrustBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     Color bgColor;
     Color textColor;
-    IconData icon;
+    String assetIcon;
 
     final lower = status.toLowerCase();
     if (lower.contains('low')) {
       bgColor = const Color(0xFFFDE8E8);
       textColor = const Color(0xFFE02424);
-      icon = Icons.shield_outlined;
+      assetIcon = AppIcons.security;
     } else if (lower.contains('high') || lower.contains('verified')) {
       bgColor = const Color(0xFFFFE082).withValues(alpha: 0.25);
       textColor = const Color(0xFFFFB300);
-      icon = Icons.verified_user_rounded;
+      assetIcon = AppIcons.verify;
     } else {
       bgColor = const Color(0xFFFFF3CD);
       textColor = const Color(0xFFB78103);
-      icon = Icons.shield_rounded;
+      assetIcon = AppIcons.security;
     }
 
     if (isPill) {
@@ -42,7 +43,7 @@ class TrustBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: textColor),
+            AppAssetIcon(assetIcon, size: 14),
             const SizedBox(width: 4),
             Text(
               status,
@@ -67,7 +68,7 @@ class TrustBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: textColor),
+          AppAssetIcon(assetIcon, size: 16),
           const SizedBox(width: 6),
           Text(
             status,

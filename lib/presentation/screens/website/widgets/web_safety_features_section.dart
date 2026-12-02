@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_asset_icon.dart';
 
 class WebSafetyFeaturesSection extends StatelessWidget {
   final bool isDark;
@@ -60,30 +61,35 @@ class WebSafetyFeaturesSection extends StatelessWidget {
                     children: [
                       _buildFeatureTile(
                         icon: Icons.verified_user_rounded,
+                        assetIconPath: AppIcons.verify,
                         title: 'Verified Profiles',
                         desc: 'Real & genuine people only',
                         isSmall: isSmall,
                       ),
                       _buildFeatureTile(
                         icon: Icons.lock_outline_rounded,
+                        assetIconPath: AppIcons.security,
                         title: 'Privacy & Safety',
                         desc: 'Your data & chats stay private',
                         isSmall: isSmall,
                       ),
                       _buildFeatureTile(
                         icon: Icons.chat_bubble_outline_rounded,
+                        assetIconPath: AppIcons.chat,
                         title: 'Smart Chat',
                         desc: 'Connect & chat instantly',
                         isSmall: isSmall,
                       ),
                       _buildFeatureTile(
                         icon: Icons.camera_alt_outlined,
+                        assetIconPath: AppIcons.camera,
                         title: 'Screenshot Alerts',
                         desc: 'Get notified instantly',
                         isSmall: isSmall,
                       ),
                       _buildFeatureTile(
                         icon: Icons.nightlight_round,
+                        assetIconPath: AppIcons.moon,
                         title: 'Night Safety Mode',
                         desc: 'Stay safer with smart time control',
                         isSmall: isSmall,
@@ -96,12 +102,15 @@ class WebSafetyFeaturesSection extends StatelessWidget {
                       ),
                       _buildFeatureTile(
                         icon: Icons.female_rounded,
+                        assetIconPath: AppIcons.female,
+                        tintAsset: true,
                         title: 'Ladies First',
                         desc: 'Girls can message first',
                         isSmall: isSmall,
                       ),
                       _buildFeatureTile(
                         icon: Icons.workspace_premium_rounded,
+                        assetIconPath: AppIcons.crown,
                         title: 'HeartLink Premium',
                         desc: 'Unlock exclusive features & more',
                         isSmall: isSmall,
@@ -119,6 +128,8 @@ class WebSafetyFeaturesSection extends StatelessWidget {
 
   Widget _buildFeatureTile({
     required IconData icon,
+    String? assetIconPath,
+    bool tintAsset = false,
     required String title,
     required String desc,
     bool isSmall = false,
@@ -143,7 +154,13 @@ class WebSafetyFeaturesSection extends StatelessWidget {
               color: AppConstants.primaryPink.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: AppConstants.primaryPink, size: isSmall ? 18 : 22),
+            child: assetIconPath != null
+                ? AppAssetIcon(
+                    assetIconPath,
+                    size: isSmall ? 18 : 22,
+                    color: tintAsset ? AppConstants.primaryPink : null,
+                  )
+                : Icon(icon, color: AppConstants.primaryPink, size: isSmall ? 18 : 22),
           ),
           SizedBox(height: isSmall ? 6 : 10),
           Text(

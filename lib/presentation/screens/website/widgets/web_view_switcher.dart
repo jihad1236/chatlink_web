@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_asset_icon.dart';
 
 enum WebDatingView { browseGrid, swipeDeck, matches, safetyCenter }
 
@@ -48,6 +49,7 @@ class WebViewSwitcher extends StatelessWidget {
                   view: WebDatingView.safetyCenter,
                   title: 'Safety Center (Image 2)',
                   icon: Icons.shield_rounded,
+                  assetIconPath: AppIcons.security,
                 ),
               ],
             ),
@@ -61,6 +63,7 @@ class WebViewSwitcher extends StatelessWidget {
     required WebDatingView view,
     required String title,
     required IconData icon,
+    String? assetIconPath,
   }) {
     final isSelected = currentView == view;
 
@@ -81,7 +84,10 @@ class WebViewSwitcher extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: Colors.white),
+            if (assetIconPath != null)
+              AppAssetIcon(assetIconPath, size: 16)
+            else
+              Icon(icon, size: 16, color: Colors.white),
             const SizedBox(width: 8),
             Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
           ],
@@ -102,7 +108,10 @@ class WebViewSwitcher extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: isDark ? Colors.white70 : const Color(0xFF475569)),
+            if (assetIconPath != null)
+              AppAssetIcon(assetIconPath, size: 16)
+            else
+              Icon(icon, size: 16, color: isDark ? Colors.white70 : const Color(0xFF475569)),
             const SizedBox(width: 8),
             Text(
               title,

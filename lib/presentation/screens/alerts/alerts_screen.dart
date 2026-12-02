@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 
 class AlertsScreen extends StatelessWidget {
   const AlertsScreen({super.key});
@@ -14,28 +15,28 @@ class AlertsScreen extends StatelessWidget {
         'title': 'Screenshot Alert',
         'desc': 'A screenshot capture was detected during your recent session. Your privacy shield is active.',
         'time': '10m ago',
-        'icon': Icons.camera_alt_outlined,
+        'icon': AppIcons.camera,
         'color': const Color(0xFFFF9800),
       },
       {
         'title': 'Night Safety Mode Active',
         'desc': 'Late-night safety hours engaged (1:00 AM - 6:00 AM). Incoming chat invites are held safely.',
         'time': '1h ago',
-        'icon': Icons.nightlight_round,
+        'icon': AppIcons.moon,
         'color': const Color(0xFF9C27B0),
       },
       {
         'title': 'Profile Verification Completed',
         'desc': 'Your identity was successfully verified. You now enjoy full Verified Member privileges!',
         'time': 'Yesterday',
-        'icon': Icons.verified_user_rounded,
+        'icon': AppIcons.verify,
         'color': const Color(0xFF00E676),
       },
       {
         'title': 'Safety Shield HeartLink SOS Ready',
         'desc': 'Your emergency safe word is configured. You can type it anytime to disconnect and report safely.',
         'time': '2 days ago',
-        'icon': Icons.shield_rounded,
+        'icon': AppIcons.security,
         'color': AppConstants.primaryPink,
       },
     ];
@@ -81,7 +82,9 @@ class AlertsScreen extends StatelessWidget {
                         color: color.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(item['icon'] as IconData, color: color, size: 24),
+                      child: Center(
+                        child: AppAssetIcon(item['icon'] as String, size: 24),
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(

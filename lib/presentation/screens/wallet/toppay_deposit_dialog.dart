@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../providers/wallet_provider.dart';
 
 class TopPayDepositDialog extends StatefulWidget {
@@ -21,6 +23,10 @@ class TopPayDepositDialog extends StatefulWidget {
 }
 
 class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
+  static const double _customPointsPerInr = 1.2;
+  static const double _minCustomInr = 50;
+  static const double _maxCustomInr = 50000;
+
   final List<Map<String, dynamic>> _packages = [
     {
       'points': 500,
@@ -53,25 +59,102 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
     },
   ];
 
+  final List<int> _quickCustomAmounts = [100, 300, 500, 1500, 3000];
+  final TextEditingController _customAmountController = TextEditingController(
+    text: '500',
+  );
+
   int _selectedIndex = 1; // 1000 Points selected by default
+  bool _isCustomMode = false;
+  String? _amountError;
   String _selectedPaymentMethod = 'UPI (GPay / PhonePe / Paytm)';
   bool _isProcessing = false;
   bool _isSuccess = false;
   String _generatedUtr = '';
+  double _submittedInr = 0;
+  int _submittedPoints = 0;
+  int _submittedMinutes = 0;
 
-  void _processTopPayDeposit() async {
-    setState(() => _isProcessing = true);
+  @override
+  void dispose() {
+    _customAmountController.dispose();
+    super.dispose();
+  }
+
+  double get _activeInrAmount {
+    if (!_isCustomMode) {
+      return (_packages[_selectedIndex]['inr'] as num).toDouble();
+    }
+    return double.tryParse(_customAmountController.text.trim()) ?? 0.0;
+  }
+
+  int get _activePoints {
+    if (!_isCustomMode) {
+      return _packages[_selectedIndex]['points'] as int;
+    }
+    final inr = _activeInrAmount;
+    if (inr <= 0) return 0;
+    return (inr * _customPointsPerInr).round();
+  }
+
+  int get _activeMinutes {
+    if (!_isCustomMode) {
+      return _packages[_selectedIndex]['minutes'] as int;
+    }
+    return _activePoints ~/ WalletProvider.callRatePointsPerMinute;
+  }
+
+  String _formatInr(double amount) {
+    if (amount == amount.roundToDouble()) {
+      return amount.toStringAsFixed(0);
+    }
+    return amount.toStringAsFixed(2);
+  }
+
+  void _onCustomAmountChanged(String value) {
+    final parsed = double.tryParse(value.trim());
+    setState(() {
+      if (value.trim().isEmpty) {
+        _amountError = 'Please enter a deposit amount';
+      } else if (parsed == null || parsed < _minCustomInr) {
+        _amountError = 'Minimum deposit is ₹${_minCustomInr.toInt()}';
+      } else if (parsed > _maxCustomInr) {
+        _amountError = 'Maximum deposit is ₹${_maxCustomInr.toInt()}';
+      } else {
+        _amountError = null;
+      }
+    });
+  }
+
+  Future<void> _processTopPayDeposit() async {
+    final inrAmount = _activeInrAmount;
+    final points = _activePoints;
+    final minutes = _activeMinutes;
+
+    if (_isCustomMode) {
+      if (inrAmount < _minCustomInr || inrAmount > _maxCustomInr) {
+        setState(() {
+          _amountError =
+              'Enter an amount between ₹${_minCustomInr.toInt()} and ₹${_maxCustomInr.toInt()}';
+        });
+        return;
+      }
+    }
+
+    setState(() {
+      _amountError = null;
+      _isProcessing = true;
+    });
 
     // Simulate secure banking handshake
     await Future.delayed(const Duration(milliseconds: 1400));
-    final pkg = _packages[_selectedIndex];
     final randomUtr = 'DEP_${Random().nextInt(899999) + 100000}';
 
     if (!mounted) return;
     final wallet = context.read<WalletProvider>();
     final success = await wallet.depositTopPay(
-      points: pkg['points'] as int,
-      inrAmount: pkg['inr'] as double,
+      points: points,
+      inrAmount: inrAmount,
       paymentMethod: _selectedPaymentMethod,
       utrNumber: randomUtr,
     );
@@ -81,6 +164,9 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
       _isProcessing = false;
       _isSuccess = success;
       _generatedUtr = randomUtr;
+      _submittedInr = inrAmount;
+      _submittedPoints = points;
+      _submittedMinutes = minutes;
     });
   }
 
@@ -90,93 +176,12 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
     final isDark = theme.brightness == Brightness.dark;
 
     if (_isSuccess) {
-      final pkg = _packages[_selectedIndex];
-      return AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        backgroundColor: isDark ? const Color(0xFF1B0F2A) : Colors.white,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFFE8F5E9),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.check_circle_rounded,
-                color: Colors.green,
-                size: 54,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Payment Successful!',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '+${pkg['points']} Points Credited to Your Wallet',
-              style: const TextStyle(
-                color: AppConstants.primaryPink,
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white10 : const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildReceiptRow('Amount Paid:', '₹${pkg['inr']} INR'),
-                  const SizedBox(height: 4),
-                  _buildReceiptRow('Deposit UTR:', _generatedUtr),
-                  const SizedBox(height: 4),
-                  _buildReceiptRow(
-                    'Payment Mode:',
-                    _selectedPaymentMethod.split(' ').first,
-                  ),
-                  const SizedBox(height: 4),
-                  _buildReceiptRow(
-                    'Calling Talk Time:',
-                    '≈ ${pkg['minutes']} mins (100 Pts/min)',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.primaryPink,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                child: const Text(
-                  'Start Calling & Enjoy',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
+      return _buildSuccessDialog(context, isDark);
     }
 
-    final selectedPkg = _packages[_selectedIndex];
+    final activeInr = _activeInrAmount;
+    final activePoints = _activePoints;
+    final canSubmit = !_isProcessing && (!_isCustomMode || _amountError == null && activeInr >= _minCustomInr);
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -190,7 +195,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Dialog Header: Indian TopPay Branding
+                // Dialog Header
                 Row(
                   children: [
                     Container(
@@ -216,19 +221,18 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                         children: [
                           const Row(
                             children: [
-                              Text(
-                                'Deposit with INR',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
+                              Flexible(
+                                child: Text(
+                                  'Deposit with INR',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               SizedBox(width: 6),
-                              Icon(
-                                Icons.verified_rounded,
-                                color: Colors.blueAccent,
-                                size: 16,
-                              ),
+                              AppAssetIcon(AppIcons.verify, size: 16),
                             ],
                           ),
                           Text(
@@ -247,7 +251,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
 
                 // Rate Banner: 100 points = 1 min
                 Container(
@@ -285,88 +289,302 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                const Text(
-                  'Select Points Package',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 10),
-
-                // Points Packages Grid / List
-                ...List.generate(_packages.length, (index) {
-                  final pkg = _packages[index];
-                  final isSelected = _selectedIndex == index;
-                  return InkWell(
-                    onTap: () => setState(() => _selectedIndex = index),
+                // Mode Switcher: Quick Packages vs Custom Amount
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF241538)
+                        : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppConstants.primaryPink.withValues(alpha: 0.12)
-                            : (isDark
-                                  ? const Color(0xFF241538)
-                                  : const Color(0xFFF8FAFC)),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppConstants.primaryPink
-                              : (isDark ? Colors.white12 : Colors.black12),
-                          width: isSelected ? 1.8 : 1.0,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildModeTab(
+                          label: 'Quick Packages',
+                          icon: Icons.bolt_rounded,
+                          isSelected: !_isCustomMode,
+                          isDark: isDark,
+                          onTap: () => setState(() {
+                            _isCustomMode = false;
+                            _amountError = null;
+                          }),
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isSelected
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_off,
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: _buildModeTab(
+                          label: 'Custom Amount',
+                          icon: Icons.edit_rounded,
+                          isSelected: _isCustomMode,
+                          isDark: isDark,
+                          onTap: () => setState(() {
+                            _isCustomMode = true;
+                            _onCustomAmountChanged(_customAmountController.text);
+                          }),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                if (!_isCustomMode) ...[
+                  const Text(
+                    'Select Points Package',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  const SizedBox(height: 10),
+                  ...List.generate(_packages.length, (index) {
+                    final pkg = _packages[index];
+                    final isSelected = _selectedIndex == index;
+                    return InkWell(
+                      onTap: () => setState(() => _selectedIndex = index),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppConstants.primaryPink.withValues(alpha: 0.12)
+                              : (isDark
+                                  ? const Color(0xFF241538)
+                                  : const Color(0xFFF8FAFC)),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
                             color: isSelected
                                 ? AppConstants.primaryPink
-                                : Colors.grey,
-                            size: 20,
+                                : (isDark ? Colors.white12 : Colors.black12),
+                            width: isSelected ? 1.8 : 1.0,
                           ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${pkg['points']} Points',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              Text(
-                                '${pkg['label']} • ${pkg['tag']}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: isDark
-                                      ? Colors.white60
-                                      : Colors.black54,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
-                          Text(
-                            '₹${pkg['inr']}',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isSelected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_off,
                               color: isSelected
                                   ? AppConstants.primaryPink
-                                  : (isDark ? Colors.white : Colors.black87),
+                                  : Colors.grey,
+                              size: 20,
                             ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${pkg['points']} Points',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${pkg['label']} • ${pkg['tag']}',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isDark
+                                          ? Colors.white60
+                                          : Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              '₹${_formatInr((pkg['inr'] as num).toDouble())}',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                color: isSelected
+                                    ? AppConstants.primaryPink
+                                    : (isDark ? Colors.white : Colors.black87),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ] else ...[
+                  const Text(
+                    'Enter Deposit Amount (INR)',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _customAmountController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: _onCustomAmountChanged,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    decoration: InputDecoration(
+                      prefixIcon: const Padding(
+                        padding: EdgeInsets.only(left: 14, right: 6),
+                        child: Text(
+                          '₹',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: AppConstants.primaryPink,
                           ),
-                        ],
+                        ),
+                      ),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 0,
+                        minHeight: 0,
+                      ),
+                      hintText: 'Enter amount (₹50 - ₹50,000)',
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.normal,
+                        color: isDark ? Colors.white38 : Colors.black38,
+                      ),
+                      errorText: _amountError,
+                      filled: true,
+                      fillColor: isDark
+                          ? const Color(0xFF241538)
+                          : const Color(0xFFF8FAFC),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                          color: isDark ? Colors.white12 : Colors.black12,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                          color: isDark ? Colors.white12 : Colors.black12,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppConstants.primaryPink,
+                          width: 1.8,
+                        ),
                       ),
                     ),
-                  );
-                }),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _quickCustomAmounts.map((amt) {
+                      final isSelected =
+                          _customAmountController.text.trim() == '$amt';
+                      return InkWell(
+                        onTap: () {
+                          _customAmountController.text = '$amt';
+                          _customAmountController.selection =
+                              TextSelection.fromPosition(
+                            TextPosition(
+                              offset: _customAmountController.text.length,
+                            ),
+                          );
+                          _onCustomAmountChanged('$amt');
+                        },
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppConstants.primaryPink.withValues(alpha: 0.16)
+                                : (isDark
+                                    ? const Color(0xFF241538)
+                                    : const Color(0xFFF1F5F9)),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppConstants.primaryPink
+                                  : (isDark ? Colors.white12 : Colors.black12),
+                            ),
+                          ),
+                          child: Text(
+                            '₹$amt',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected
+                                  ? AppConstants.primaryPink
+                                  : (isDark ? Colors.white70 : Colors.black87),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(growable: false),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF241538)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppConstants.primaryPink.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Points Credited',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark ? Colors.white70 : Colors.black54,
+                              ),
+                            ),
+                            Text(
+                              '+$activePoints Points',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                color: AppConstants.primaryPink,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Estimated Talk Time',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark ? Colors.white70 : Colors.black54,
+                              ),
+                            ),
+                            Text(
+                              '≈ $_activeMinutes mins (₹1 = $_customPointsPerInr Pts)',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
 
                 const SizedBox(height: 14),
                 const Text(
@@ -405,9 +623,12 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                               size: 18,
                             ),
                             SizedBox(width: 8),
-                            Text(
-                              'UPI (GPay / PhonePe / Paytm)',
-                              style: TextStyle(fontSize: 12),
+                            Expanded(
+                              child: Text(
+                                'UPI (GPay / PhonePe / Paytm)',
+                                style: TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
                         ),
@@ -422,9 +643,12 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                               size: 18,
                             ),
                             SizedBox(width: 8),
-                            Text(
-                              'NetBanking (SBI / HDFC / ICICI)',
-                              style: TextStyle(fontSize: 12),
+                            Expanded(
+                              child: Text(
+                                'NetBanking (SBI / HDFC / ICICI)',
+                                style: TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
                         ),
@@ -439,9 +663,12 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                               size: 18,
                             ),
                             SizedBox(width: 8),
-                            Text(
-                              'RuPay / Debit & Credit Card',
-                              style: TextStyle(fontSize: 12),
+                            Expanded(
+                              child: Text(
+                                'RuPay / Debit & Credit Card',
+                                style: TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
                         ),
@@ -461,9 +688,11 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: _isProcessing ? null : _processTopPayDeposit,
+                    onPressed: canSubmit ? _processTopPayDeposit : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppConstants.primaryPink,
+                      disabledBackgroundColor:
+                          AppConstants.primaryPink.withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -491,7 +720,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                             ],
                           )
                         : Text(
-                            'Pay ₹${selectedPkg['inr']} & Deposit ${selectedPkg['points']} Pts',
+                            'Pay ₹${_formatInr(activeInr)} & Deposit $activePoints Pts',
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -504,6 +733,154 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildModeTab({
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark ? const Color(0xFF341E4E) : Colors.white)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected
+                  ? AppConstants.primaryPink
+                  : (isDark ? Colors.white54 : Colors.black54),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: isSelected
+                      ? AppConstants.primaryPink
+                      : (isDark ? Colors.white60 : Colors.black54),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSuccessDialog(BuildContext context, bool isDark) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      backgroundColor: isDark ? const Color(0xFF1B0F2A) : Colors.white,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: Color(0xFFE8F5E9),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.check_circle_rounded,
+              color: Colors.green,
+              size: 54,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Payment Successful!',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '+$_submittedPoints Points Credited to Your Wallet',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppConstants.primaryPink,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.white10 : const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildReceiptRow(
+                  'Amount Paid:',
+                  '₹${_formatInr(_submittedInr)} INR',
+                ),
+                const SizedBox(height: 4),
+                _buildReceiptRow('Deposit UTR:', _generatedUtr),
+                const SizedBox(height: 4),
+                _buildReceiptRow(
+                  'Payment Mode:',
+                  _selectedPaymentMethod.split(' ').first,
+                ),
+                const SizedBox(height: 4),
+                _buildReceiptRow(
+                  'Calling Talk Time:',
+                  '≈ $_submittedMinutes mins (100 Pts/min)',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppConstants.primaryPink,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              child: const Text(
+                'Start Calling & Enjoy',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

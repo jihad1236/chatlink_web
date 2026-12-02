@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_asset_icon.dart';
 import '../../../../core/widgets/custom_toggle_tile.dart';
 import '../../../providers/privacy_provider.dart';
 
@@ -76,10 +77,12 @@ class WebSafetyCenterSection extends StatelessWidget {
             _buildSettingsBox(
               title: 'Chat Privacy & Anti-Harassment',
               icon: Icons.chat_bubble_outline_rounded,
+              assetIconPath: AppIcons.chat,
               gradient: AppConstants.blueGradient,
               children: [
                 CustomToggleTile(
                   icon: Icons.call_outlined,
+                  assetIconPath: AppIcons.telephoneCall,
                   iconColor: const Color(0xFFE91E63),
                   title: 'Hide Phone Number',
                   subtitle: 'Matches won\'t see your number',
@@ -88,6 +91,7 @@ class WebSafetyCenterSection extends StatelessWidget {
                 ),
                 CustomToggleTile(
                   icon: Icons.camera_alt_outlined,
+                  assetIconPath: AppIcons.camera,
                   iconColor: const Color(0xFFFF9800),
                   title: 'Screenshot Alerts',
                   subtitle: 'Get notified instantly when someone screenshots',
@@ -116,10 +120,12 @@ class WebSafetyCenterSection extends StatelessWidget {
             _buildSettingsBox(
               title: 'Safety & Protection Shield',
               icon: Icons.shield_rounded,
+              assetIconPath: AppIcons.security,
               gradient: AppConstants.purpleGradient,
               children: [
                 CustomToggleTile(
                   icon: Icons.nightlight_round,
+                  assetIconPath: AppIcons.moon,
                   iconColor: const Color(0xFF9C27B0),
                   title: 'Night Safety Mode',
                   subtitle: '1AM-6AM new matches can\'t message',
@@ -149,6 +155,7 @@ class WebSafetyCenterSection extends StatelessWidget {
   Widget _buildSettingsBox({
     required String title,
     required IconData icon,
+    String? assetIconPath,
     required LinearGradient gradient,
     required List<Widget> children,
   }) {
@@ -168,7 +175,10 @@ class WebSafetyCenterSection extends StatelessWidget {
             decoration: BoxDecoration(gradient: gradient),
             child: Row(
               children: [
-                Icon(icon, color: Colors.white, size: 20),
+                if (assetIconPath != null)
+                  AppAssetIcon(assetIconPath, size: 22)
+                else
+                  Icon(icon, color: Colors.white, size: 20),
                 const SizedBox(width: 10),
                 Text(
                   title,

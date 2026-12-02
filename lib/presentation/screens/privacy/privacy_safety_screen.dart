@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_asset_icon.dart';
 import '../../../core/widgets/custom_toggle_tile.dart';
 import '../../../core/widgets/trust_badge.dart';
 import '../../providers/privacy_provider.dart';
@@ -103,10 +104,12 @@ class PrivacySafetyScreen extends StatelessWidget {
               isDark: isDark,
               headerTitle: 'Chat Privacy',
               headerIcon: Icons.chat_bubble_outline_rounded,
+              headerAssetIconPath: AppIcons.chat,
               headerGradient: AppConstants.blueGradient,
               children: [
                 CustomToggleTile(
                   icon: Icons.call_outlined,
+                  assetIconPath: AppIcons.telephoneCall,
                   iconColor: const Color(0xFFE91E63),
                   title: 'Hide Phone Number',
                   subtitle: 'Matches won\'t see your number',
@@ -139,6 +142,7 @@ class PrivacySafetyScreen extends StatelessWidget {
                 ),
                 CustomToggleTile(
                   icon: Icons.camera_alt_outlined,
+                  assetIconPath: AppIcons.camera,
                   iconColor: const Color(0xFFFF9800),
                   title: 'Screenshot Alerts',
                   subtitle: 'Get notified when someone screenshots',
@@ -171,10 +175,12 @@ class PrivacySafetyScreen extends StatelessWidget {
               isDark: isDark,
               headerTitle: 'Safety & Protection',
               headerIcon: Icons.shield_rounded,
+              headerAssetIconPath: AppIcons.security,
               headerGradient: AppConstants.purpleGradient,
               children: [
                 CustomToggleTile(
                   icon: Icons.nightlight_round,
+                  assetIconPath: AppIcons.moon,
                   iconColor: const Color(0xFF9C27B0),
                   title: 'Night Safety Mode',
                   subtitle: '1AM-6AM new matches can\'t message',
@@ -245,6 +251,7 @@ class PrivacySafetyScreen extends StatelessWidget {
     required bool isDark,
     required String headerTitle,
     required IconData headerIcon,
+    String? headerAssetIconPath,
     required LinearGradient headerGradient,
     required List<Widget> children,
   }) {
@@ -274,7 +281,10 @@ class PrivacySafetyScreen extends StatelessWidget {
             decoration: BoxDecoration(gradient: headerGradient),
             child: Row(
               children: [
-                Icon(headerIcon, color: Colors.white, size: 20),
+                if (headerAssetIconPath != null)
+                  AppAssetIcon(headerAssetIconPath, size: 22)
+                else
+                  Icon(headerIcon, color: Colors.white, size: 20),
                 const SizedBox(width: 10),
                 Text(
                   headerTitle,
@@ -310,7 +320,7 @@ class PrivacySafetyScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.shield_outlined, color: AppConstants.primaryPink, size: 20),
+              const AppAssetIcon(AppIcons.security, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Trust Badge Level',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_asset_icon.dart';
 
 class WebHeroSection extends StatelessWidget {
   final String selectedMyGender;
@@ -73,7 +74,7 @@ class WebHeroSection extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.shield_rounded, size: 14, color: AppConstants.primaryPink),
+                    const AppAssetIcon(AppIcons.security, size: 15),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -121,22 +122,92 @@ class WebHeroSection extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(isMobile ? 16 : 20),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1B1127) : Colors.white,
+                  color: isDark ? const Color(0xFF190F26) : Colors.white,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: AppConstants.primaryPink.withValues(alpha: isDark ? 0.2 : 0.1),
-                      blurRadius: 28,
-                      offset: const Offset(0, 10),
+                      color: AppConstants.primaryPink.withValues(
+                        alpha: isDark ? 0.22 : 0.12,
+                      ),
+                      blurRadius: 32,
+                      offset: const Offset(0, 12),
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.28 : 0.04,
+                      ),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                   border: Border.all(
-                    color: isDark ? const Color(0x33FF2A85) : const Color(0x15FF2A85),
-                    width: 1.5,
+                    color: isDark
+                        ? const Color(0x40FF2A85)
+                        : const Color(0x22FF2A85),
+                    width: 1.4,
                   ),
                 ),
-                child: isMobile
-                    ? Column(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!isMobile) ...[
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              gradient: AppConstants.primaryGradient,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: const Icon(
+                              Icons.auto_awesome_rounded,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Quick Match Finder',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.2,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppConstants.textDarkPrimary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppConstants.primaryPink.withValues(
+                                alpha: 0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              'Instant Filter',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppConstants.primaryPink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (isMobile)
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Row(
@@ -171,7 +242,12 @@ class WebHeroSection extends StatelessWidget {
                                 child: _buildFilterDropdown(
                                   label: 'Age',
                                   value: selectedAgeBracket,
-                                  items: const ['All Ages', '18 - 23', '24 - 28', '29+'],
+                                  items: const [
+                                    'All Ages',
+                                    '18 - 23',
+                                    '24 - 28',
+                                    '29+',
+                                  ],
                                   onChanged: (v) => onAgeBracketChanged(v!),
                                   isDark: isDark,
                                   isExpanded: true,
@@ -182,7 +258,14 @@ class WebHeroSection extends StatelessWidget {
                                 child: _buildFilterDropdown(
                                   label: 'Location',
                                   value: selectedLocation,
-                                  items: const ['All Cities', 'Delhi', 'Mumbai', 'Bengaluru', 'Pune', 'Goa'],
+                                  items: const [
+                                    'All Cities',
+                                    'Delhi',
+                                    'Mumbai',
+                                    'Bengaluru',
+                                    'Pune',
+                                    'Goa',
+                                  ],
                                   onChanged: (v) => onLocationChanged(v!),
                                   isDark: isDark,
                                   isExpanded: true,
@@ -191,129 +274,255 @@ class WebHeroSection extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          TextField(
-                            onChanged: onKeywordChanged,
-                            decoration: InputDecoration(
-                              labelText: 'Interest / Keyword',
-                              hintText: 'e.g. Travel, Books',
-                              prefixIcon: const Icon(Icons.search, size: 18, color: AppConstants.primaryPink),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Container(
-                            height: 48,
-                            decoration: BoxDecoration(
-                              gradient: AppConstants.primaryGradient,
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppConstants.primaryPink.withValues(alpha: 0.35),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ElevatedButton.icon(
-                              onPressed: onFindMatches,
-                              icon: const Icon(Icons.search_rounded, color: Colors.white, size: 18),
-                              label: const Text(
-                                'Find Matches',
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                            ),
-                          ),
+                          _buildKeywordField(isDark),
+                          const SizedBox(height: 12),
+                          _buildFindMatchesButton(fullWidth: true),
                         ],
                       )
-                    : Column(
-                        children: [
-                          Wrap(
-                            spacing: 16,
-                            runSpacing: 14,
+                    else
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isWideDesktop = constraints.maxWidth >= 900;
+                          if (isWideDesktop) {
+                            return Row(
+                              children: [
+                                Expanded(
+                                  flex: 12,
+                                  child: _buildFilterDropdown(
+                                    label: 'I am a',
+                                    value: selectedMyGender,
+                                    items: const ['Man', 'Woman', 'Non-Binary'],
+                                    onChanged: (v) => onMyGenderChanged(v!),
+                                    isDark: isDark,
+                                    isExpanded: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  flex: 12,
+                                  child: _buildFilterDropdown(
+                                    label: 'Seeking a',
+                                    value: selectedSeekingGender,
+                                    items: const ['Woman', 'Man', 'Everyone'],
+                                    onChanged: (v) =>
+                                        onSeekingGenderChanged(v!),
+                                    isDark: isDark,
+                                    isExpanded: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  flex: 11,
+                                  child: _buildFilterDropdown(
+                                    label: 'Age',
+                                    value: selectedAgeBracket,
+                                    items: const [
+                                      'All Ages',
+                                      '18 - 23',
+                                      '24 - 28',
+                                      '29+',
+                                    ],
+                                    onChanged: (v) => onAgeBracketChanged(v!),
+                                    isDark: isDark,
+                                    isExpanded: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  flex: 13,
+                                  child: _buildFilterDropdown(
+                                    label: 'Location',
+                                    value: selectedLocation,
+                                    items: const [
+                                      'All Cities',
+                                      'Delhi',
+                                      'Mumbai',
+                                      'Bengaluru',
+                                      'Pune',
+                                      'Goa',
+                                    ],
+                                    onChanged: (v) => onLocationChanged(v!),
+                                    isDark: isDark,
+                                    isExpanded: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  flex: 18,
+                                  child: _buildKeywordField(isDark),
+                                ),
+                                const SizedBox(width: 12),
+                                _buildFindMatchesButton(fullWidth: false),
+                              ],
+                            );
+                          }
+                          return Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
                             alignment: WrapAlignment.center,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              _buildFilterDropdown(
-                                label: 'I am a',
-                                value: selectedMyGender,
-                                items: const ['Man', 'Woman', 'Non-Binary'],
-                                onChanged: (v) => onMyGenderChanged(v!),
-                                isDark: isDark,
-                              ),
-                              _buildFilterDropdown(
-                                label: 'Seeking a',
-                                value: selectedSeekingGender,
-                                items: const ['Woman', 'Man', 'Everyone'],
-                                onChanged: (v) => onSeekingGenderChanged(v!),
-                                isDark: isDark,
-                              ),
-                              _buildFilterDropdown(
-                                label: 'Age',
-                                value: selectedAgeBracket,
-                                items: const ['All Ages', '18 - 23', '24 - 28', '29+'],
-                                onChanged: (v) => onAgeBracketChanged(v!),
-                                isDark: isDark,
-                              ),
-                              _buildFilterDropdown(
-                                label: 'Location',
-                                value: selectedLocation,
-                                items: const ['All Cities', 'Delhi', 'Mumbai', 'Bengaluru', 'Pune', 'Goa'],
-                                onChanged: (v) => onLocationChanged(v!),
-                                isDark: isDark,
+                              SizedBox(
+                                width: 150,
+                                child: _buildFilterDropdown(
+                                  label: 'I am a',
+                                  value: selectedMyGender,
+                                  items: const ['Man', 'Woman', 'Non-Binary'],
+                                  onChanged: (v) => onMyGenderChanged(v!),
+                                  isDark: isDark,
+                                  isExpanded: true,
+                                ),
                               ),
                               SizedBox(
-                                width: 180,
-                                child: TextField(
-                                  onChanged: onKeywordChanged,
-                                  decoration: InputDecoration(
-                                    labelText: 'Interest / Keyword',
-                                    hintText: 'e.g. Travel, Books',
-                                    prefixIcon: const Icon(Icons.search, size: 18, color: AppConstants.primaryPink),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                  ),
+                                width: 150,
+                                child: _buildFilterDropdown(
+                                  label: 'Seeking a',
+                                  value: selectedSeekingGender,
+                                  items: const ['Woman', 'Man', 'Everyone'],
+                                  onChanged: (v) => onSeekingGenderChanged(v!),
+                                  isDark: isDark,
+                                  isExpanded: true,
                                 ),
                               ),
-                              Container(
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  gradient: AppConstants.primaryGradient,
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppConstants.primaryPink.withValues(alpha: 0.35),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
+                              SizedBox(
+                                width: 140,
+                                child: _buildFilterDropdown(
+                                  label: 'Age',
+                                  value: selectedAgeBracket,
+                                  items: const [
+                                    'All Ages',
+                                    '18 - 23',
+                                    '24 - 28',
+                                    '29+',
                                   ],
-                                ),
-                                child: ElevatedButton.icon(
-                                  onPressed: onFindMatches,
-                                  icon: const Icon(Icons.search_rounded, color: Colors.white, size: 18),
-                                  label: const Text(
-                                    'Find Matches',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                  ),
+                                  onChanged: (v) => onAgeBracketChanged(v!),
+                                  isDark: isDark,
+                                  isExpanded: true,
                                 ),
                               ),
+                              SizedBox(
+                                width: 155,
+                                child: _buildFilterDropdown(
+                                  label: 'Location',
+                                  value: selectedLocation,
+                                  items: const [
+                                    'All Cities',
+                                    'Delhi',
+                                    'Mumbai',
+                                    'Bengaluru',
+                                    'Pune',
+                                    'Goa',
+                                  ],
+                                  onChanged: (v) => onLocationChanged(v!),
+                                  isDark: isDark,
+                                  isExpanded: true,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 190,
+                                child: _buildKeywordField(isDark),
+                              ),
+                              _buildFindMatchesButton(fullWidth: false),
                             ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
+                  ],
+                ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKeywordField(bool isDark) {
+    return SizedBox(
+      height: 54,
+      child: TextField(
+        onChanged: onKeywordChanged,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        decoration: InputDecoration(
+          labelText: 'Interest / Keyword',
+          labelStyle: const TextStyle(
+            fontSize: 11,
+            color: AppConstants.primaryPink,
+            fontWeight: FontWeight.bold,
+          ),
+          hintText: 'Travel, Books...',
+          hintStyle: TextStyle(
+            fontSize: 12,
+            color: isDark ? Colors.white38 : Colors.black38,
+          ),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            size: 18,
+            color: AppConstants.primaryPink,
+          ),
+          filled: true,
+          fillColor: isDark ? const Color(0xFF251836) : const Color(0xFFF8FAFC),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(
+              color: isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(
+              color: isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: AppConstants.primaryPink,
+              width: 1.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFindMatchesButton({required bool fullWidth}) {
+    return Container(
+      height: 54,
+      width: fullWidth ? double.infinity : null,
+      decoration: BoxDecoration(
+        gradient: AppConstants.primaryGradient,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: AppConstants.primaryPink.withValues(alpha: 0.35),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: ElevatedButton.icon(
+        onPressed: onFindMatches,
+        icon: const Icon(Icons.search_rounded, color: Colors.white, size: 18),
+        label: const Text(
+          'Find Matches',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+            letterSpacing: 0.2,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
@@ -329,27 +538,58 @@ class WebHeroSection extends StatelessWidget {
     bool isExpanded = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      height: 54,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF271A37) : const Color(0xFFF8FAFC),
+        color: isDark ? const Color(0xFF251836) : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDark ? Colors.white12 : const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 10, color: AppConstants.primaryPink, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppConstants.primaryPink,
+              fontWeight: FontWeight.bold,
+              height: 1.1,
+            ),
           ),
-          DropdownButton<String>(
-            value: value,
-            isExpanded: isExpanded,
-            underline: const SizedBox.shrink(),
-            dropdownColor: isDark ? const Color(0xFF271A37) : Colors.white,
-            items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)))).toList(),
-            onChanged: onChanged,
+          const SizedBox(height: 2),
+          DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: isExpanded,
+              isDense: true,
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: isDark ? Colors.white70 : Colors.black54,
+              ),
+              dropdownColor: isDark ? const Color(0xFF271A37) : Colors.white,
+              items: items
+                  .map(
+                    (e) => DropdownMenuItem(
+                      value: e,
+                      child: Text(
+                        e,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(growable: false),
+              onChanged: onChanged,
+            ),
           ),
         ],
       ),

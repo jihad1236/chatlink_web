@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_asset_icon.dart';
 import '../../../../core/widgets/download_app_dialog.dart';
 import '../../../../core/widgets/login_required_dialog.dart';
 import '../../../../core/widgets/optimized_image.dart';
@@ -40,39 +42,17 @@ class WebTopNav extends StatelessWidget {
     final showSignInBtn = screenWidth >= 520;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isUltraNarrow ? 4 : (isMobile ? 8 : 24)),
+      padding: EdgeInsets.symmetric(
+        horizontal: isUltraNarrow ? 4 : (isMobile ? 8 : 24),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Left: Brand Logo & Title (Flexible to safely adapt on narrow viewports)
           Flexible(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: isUltraNarrow ? 24 : (isMobile ? 28 : 38),
-                  height: isUltraNarrow ? 24 : (isMobile ? 28 : 38),
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: AppConstants.primaryGradient,
-                  ),
-                  child: Icon(Icons.favorite, color: Colors.white, size: isUltraNarrow ? 13 : (isMobile ? 15 : 22)),
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    AppConstants.appName,
-                    style: TextStyle(
-                      fontSize: isUltraNarrow ? 13 : (isMobile ? 15 : 22),
-                      fontWeight: FontWeight.w900,
-                      color: isDark ? Colors.white : AppConstants.textDarkPrimary,
-                      letterSpacing: -0.5,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            child: Image.asset(
+              'assets/images/HeartLink Glossy Heart Logo.png',
+              height: 80,
             ),
           ),
 
@@ -107,6 +87,7 @@ class WebTopNav extends StatelessWidget {
                     _buildNavHeaderButton(
                       label: 'Safety Center',
                       icon: Icons.shield_rounded,
+                      assetIconPath: AppIcons.security,
                       isActive: currentView == WebDatingView.safetyCenter,
                       onTap: () => onViewChanged(WebDatingView.safetyCenter),
                     ),
@@ -120,15 +101,28 @@ class WebTopNav extends StatelessWidget {
           if (showGetAppBtn) ...[
             OutlinedButton.icon(
               onPressed: () => DownloadAppDialog.show(context),
-              icon: const Icon(Icons.install_mobile_rounded, size: 16, color: AppConstants.primaryPink),
+              icon: const Icon(
+                Icons.install_mobile_rounded,
+                size: 16,
+                color: AppConstants.primaryPink,
+              ),
               label: const Text(
                 'Get App',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppConstants.primaryPink),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppConstants.primaryPink,
+                ),
               ),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppConstants.primaryPink),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
               ),
             ),
             const SizedBox(width: 6),
@@ -139,7 +133,12 @@ class WebTopNav extends StatelessWidget {
             builder: (context, wallet, _) {
               return InkWell(
                 onTap: () {
-                  if (!checkAuthOrPromptLogin(context, action: 'access your wallet and points')) return;
+                  if (!checkAuthOrPromptLogin(
+                    context,
+                    action: 'access your wallet and points',
+                  )) {
+                    return;
+                  }
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const WalletScreen()),
@@ -178,7 +177,9 @@ class WebTopNav extends StatelessWidget {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        isUltraNarrow ? '${wallet.pointsBalance}' : '${wallet.pointsBalance} Pts',
+                        isUltraNarrow
+                            ? '${wallet.pointsBalance}'
+                            : '${wallet.pointsBalance} Pts',
                         style: TextStyle(
                           color: Colors.amber,
                           fontWeight: FontWeight.w900,
@@ -198,17 +199,30 @@ class WebTopNav extends StatelessWidget {
             tooltip: 'Toggle Theme',
             iconSize: isUltraNarrow ? 16 : (isMobile ? 18 : 22),
             padding: EdgeInsets.zero,
-            constraints: BoxConstraints(minWidth: isUltraNarrow ? 22 : 28, minHeight: isUltraNarrow ? 22 : 28),
-            icon: Icon(
-              themeProv.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: AppConstants.accentOrange,
+            constraints: BoxConstraints(
+              minWidth: isUltraNarrow ? 22 : 28,
+              minHeight: isUltraNarrow ? 22 : 28,
             ),
+            icon: themeProv.isDarkMode
+                ? Icon(
+                    Icons.light_mode_rounded,
+                    color: AppConstants.accentOrange,
+                  )
+                : AppAssetIcon(
+                    AppIcons.moon,
+                    size: isUltraNarrow ? 16 : (isMobile ? 18 : 22),
+                  ),
             onPressed: themeProv.toggleTheme,
           ),
           const SizedBox(width: 4),
 
           // Profile / Auth Status Menu
-          _buildUserAuthMenu(context, auth, currentUser, showSignInBtn: showSignInBtn),
+          _buildUserAuthMenu(
+            context,
+            auth,
+            currentUser,
+            showSignInBtn: showSignInBtn,
+          ),
         ],
       ),
     );
@@ -217,6 +231,7 @@ class WebTopNav extends StatelessWidget {
   Widget _buildNavHeaderButton({
     required String label,
     required IconData icon,
+    String? assetIconPath,
     required bool isActive,
     required VoidCallback onTap,
   }) {
@@ -224,23 +239,33 @@ class WebTopNav extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: TextButton.icon(
         onPressed: onTap,
-        icon: Icon(
-          icon,
-          size: 16,
-          color: isActive ? AppConstants.primaryPink : (isDark ? Colors.white70 : const Color(0xFF475569)),
-        ),
+        icon: assetIconPath != null
+            ? AppAssetIcon(assetIconPath, size: 16)
+            : Icon(
+                icon,
+                size: 16,
+                color: isActive
+                    ? AppConstants.primaryPink
+                    : (isDark ? Colors.white70 : const Color(0xFF475569)),
+              ),
         label: Text(
           label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
-            color: isActive ? AppConstants.primaryPink : (isDark ? Colors.white70 : const Color(0xFF475569)),
+            color: isActive
+                ? AppConstants.primaryPink
+                : (isDark ? Colors.white70 : const Color(0xFF475569)),
           ),
         ),
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          backgroundColor: isActive ? AppConstants.primaryPink.withValues(alpha: 0.12) : Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: isActive
+              ? AppConstants.primaryPink.withValues(alpha: 0.12)
+              : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
     );
@@ -264,36 +289,61 @@ class WebTopNav extends StatelessWidget {
           if (showSignInBtn) ...[
             TextButton(
               onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
               },
-              child: const Text('Sign In', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              child: const Text(
+                'Sign In',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
             ),
             const SizedBox(width: 4),
           ] else ...[
             IconButton(
               tooltip: 'Sign In',
-              icon: const Icon(Icons.login_rounded, size: 18, color: AppConstants.primaryPink),
+              icon: const Icon(
+                Icons.login_rounded,
+                size: 18,
+                color: AppConstants.primaryPink,
+              ),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
               },
             ),
             const SizedBox(width: 4),
           ],
           ElevatedButton(
             onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen()));
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const RegisterScreen()),
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppConstants.primaryPink,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              padding: EdgeInsets.symmetric(horizontal: isUltraNarrow ? 6 : (isMobile ? 10 : 14), vertical: isUltraNarrow ? 4 : 6),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              padding: EdgeInsets.symmetric(
+                horizontal: isUltraNarrow ? 6 : (isMobile ? 10 : 14),
+                vertical: isUltraNarrow ? 4 : 6,
+              ),
               minimumSize: Size(isUltraNarrow ? 40 : (isMobile ? 50 : 64), 30),
             ),
             child: Text(
               isMobile ? 'Join' : 'Join Free',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: isUltraNarrow ? 10 : (isMobile ? 11 : 12)),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: isUltraNarrow ? 10 : (isMobile ? 11 : 12),
+              ),
             ),
           ),
         ],
@@ -306,9 +356,15 @@ class WebTopNav extends StatelessWidget {
         if (action == 'edit') {
           EditProfileDialog.show(context, currentUser);
         } else if (action == 'wallet') {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const WalletScreen()),
+          );
         } else if (action == 'admin') {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminDashboardScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+          );
         } else if (action == 'guest') {
           auth.loginAsGuest();
         } else if (action == 'logout') {
@@ -320,7 +376,11 @@ class WebTopNav extends StatelessWidget {
           value: 'edit',
           child: Row(
             children: [
-              const Icon(Icons.edit_rounded, size: 18, color: AppConstants.primaryPink),
+              const Icon(
+                Icons.edit_rounded,
+                size: 18,
+                color: AppConstants.primaryPink,
+              ),
               const SizedBox(width: 8),
               Text('Edit Profile (${currentUser.name})'),
             ],
@@ -330,10 +390,15 @@ class WebTopNav extends StatelessWidget {
           value: 'wallet',
           child: Row(
             children: [
-              const Icon(Icons.account_balance_wallet_rounded, size: 18, color: Colors.amber),
+              const Icon(
+                Icons.account_balance_wallet_rounded,
+                size: 18,
+                color: Colors.amber,
+              ),
               const SizedBox(width: 8),
               Consumer<WalletProvider>(
-                builder: (_, w, _) => Text('Wallet & TopPay (${w.pointsBalance} Pts)'),
+                builder: (_, w, _) =>
+                    Text('Wallet & TopPay (${w.pointsBalance} Pts)'),
               ),
             ],
           ),
@@ -343,7 +408,11 @@ class WebTopNav extends StatelessWidget {
             value: 'admin',
             child: Row(
               children: [
-                Icon(Icons.admin_panel_settings_rounded, size: 18, color: Colors.redAccent),
+                Icon(
+                  Icons.admin_panel_settings_rounded,
+                  size: 18,
+                  color: Colors.redAccent,
+                ),
                 SizedBox(width: 8),
                 Text('Admin Security Console'),
               ],
@@ -353,7 +422,11 @@ class WebTopNav extends StatelessWidget {
           value: 'guest',
           child: Row(
             children: [
-              Icon(Icons.explore_outlined, size: 18, color: Colors.orangeAccent),
+              Icon(
+                Icons.explore_outlined,
+                size: 18,
+                color: Colors.orangeAccent,
+              ),
               SizedBox(width: 8),
               Text('Switch to Guest Mode'),
             ],
@@ -377,7 +450,9 @@ class WebTopNav extends StatelessWidget {
           color: isDark ? const Color(0xFF221634) : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: auth.isAdmin ? Colors.redAccent : AppConstants.primaryPink.withValues(alpha: 0.4),
+            color: auth.isAdmin
+                ? Colors.redAccent
+                : AppConstants.primaryPink.withValues(alpha: 0.4),
             width: auth.isAdmin ? 1.5 : 1.0,
           ),
         ),
@@ -397,14 +472,19 @@ class WebTopNav extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 currentUser.name.split(' ').first,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(width: 4),
-              Icon(
-                auth.isAdmin ? Icons.admin_panel_settings : Icons.verified_rounded,
-                size: 14,
-                color: auth.isAdmin ? Colors.redAccent : AppConstants.verifiedGold,
-              ),
+              auth.isAdmin
+                  ? const Icon(
+                      Icons.admin_panel_settings,
+                      size: 14,
+                      color: Colors.redAccent,
+                    )
+                  : const AppAssetIcon(AppIcons.verify, size: 15),
             ],
           ],
         ),

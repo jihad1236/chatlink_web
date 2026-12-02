@@ -16,8 +16,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController(text: 'test123@gmail.com');
-  final _passwordController = TextEditingController(text: 'Password123@');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
@@ -140,54 +140,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     // Brand Logo & Title
                     Center(
-                      child: Container(
-                        width: 90,
-                        height: 90,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppConstants.primaryPink.withValues(
-                                alpha: 0.35,
-                              ),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/images/logo.png',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                      child: Image.asset(
+                        'assets/images/HeartLink Glossy Heart Logo.png',
+
+                        height: 80,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.favorite,
-                            color: AppConstants.primaryPink,
-                            size: 26,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            AppConstants.appName,
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                              color: isDark
-                                  ? Colors.white
-                                  : AppConstants.textDarkPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+
                     const SizedBox(height: 6),
                     Center(
                       child: Text(
