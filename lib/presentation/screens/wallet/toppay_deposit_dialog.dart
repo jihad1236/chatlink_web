@@ -1,11 +1,13 @@
-import 'dart:math';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/app_asset_icon.dart';
+import '../../../data/services/toppay_service.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/wallet_provider.dart';
 
 class TopPayDepositDialog extends StatefulWidget {
@@ -64,13 +66,18 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
     text: '500',
   );
 
+  static const String _fixedPaymentMethod = 'TopPay';
+
+  final TopPayService _topPayService = TopPayService();
+
   int _selectedIndex = 1; // 1000 Points selected by default
   bool _isCustomMode = false;
   String? _amountError;
-  String _selectedPaymentMethod = 'UPI (GPay / PhonePe / Paytm)';
+  String? _apiError;
   bool _isProcessing = false;
   bool _isSuccess = false;
   String _generatedUtr = '';
+  String? _payUrl;
   double _submittedInr = 0;
   int _submittedPoints = 0;
   int _submittedMinutes = 0;
@@ -126,6 +133,22 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
     });
   }
 
+  Future<void> _launchPayUrl(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    try {
+      await launchUrl(
+        uri,
+        mode: kIsWeb
+            ? LaunchMode.platformDefault
+            : LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
+      );
+    } catch (e) {
+      debugPrint('Failed to launch payUrl: $e');
+    }
+  }
+
   Future<void> _processTopPayDeposit() async {
     final inrAmount = _activeInrAmount;
     final points = _activePoints;
@@ -143,31 +166,55 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
 
     setState(() {
       _amountError = null;
+      _apiError = null;
       _isProcessing = true;
     });
 
-    // Simulate secure banking handshake
-    await Future.delayed(const Duration(milliseconds: 1400));
-    final randomUtr = 'DEP_${Random().nextInt(899999) + 100000}';
+    try {
+      final order = await _topPayService.createPayOrder(orderAmount: inrAmount);
 
-    if (!mounted) return;
-    final wallet = context.read<WalletProvider>();
-    final success = await wallet.depositTopPay(
-      points: points,
-      inrAmount: inrAmount,
-      paymentMethod: _selectedPaymentMethod,
-      utrNumber: randomUtr,
-    );
+      if (!mounted) return;
+      AuthProvider? authProvider;
+      try {
+        authProvider = context.read<AuthProvider>();
+      } catch (_) {}
 
-    if (!mounted) return;
-    setState(() {
-      _isProcessing = false;
-      _isSuccess = success;
-      _generatedUtr = randomUtr;
-      _submittedInr = inrAmount;
-      _submittedPoints = points;
-      _submittedMinutes = minutes;
-    });
+      await _topPayService.savePayinRecord(
+        order: order,
+        inrAmount: inrAmount,
+        points: points,
+        minutes: minutes,
+        user: authProvider?.currentUser,
+      );
+
+      if (!mounted) return;
+      final wallet = context.read<WalletProvider>();
+      await wallet.depositTopPay(
+        points: points,
+        inrAmount: inrAmount,
+        paymentMethod: _fixedPaymentMethod,
+        utrNumber: order.orderNum,
+      );
+
+      await _launchPayUrl(order.payUrl);
+
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _isSuccess = true;
+        _generatedUtr = order.orderNum;
+        _payUrl = order.payUrl;
+        _submittedInr = inrAmount;
+        _submittedPoints = points;
+        _submittedMinutes = minutes;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _apiError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
   }
 
   @override
@@ -588,99 +635,119 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
 
                 const SizedBox(height: 14),
                 const Text(
-                  'Choose Payment Method',
+                  'Payment Gateway',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 8),
 
-                // Payment Method Selector
+                // Fixed TopPay Payment System (no other options)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF241538)
                         : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black12,
+                      color: AppConstants.primaryPink.withValues(alpha: 0.45),
+                      width: 1.4,
                     ),
                   ),
-                  child: DropdownButton<String>(
-                    value: _selectedPaymentMethod,
-                    isExpanded: true,
-                    underline: const SizedBox.shrink(),
-                    dropdownColor: isDark
-                        ? const Color(0xFF241538)
-                        : Colors.white,
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'UPI (GPay / PhonePe / Paytm)',
-                        child: Row(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF00B0FF), Color(0xFF00E676)],
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.flash_on_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.qr_code_2_rounded,
-                              color: Colors.blueAccent,
-                              size: 18,
+                            const Text(
+                              'TopPay Payment System',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                             ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'UPI (GPay / PhonePe / Paytm)',
-                                style: TextStyle(fontSize: 12),
-                                overflow: TextOverflow.ellipsis,
+                            Text(
+                              'Instant UPI & Checkout Gateway',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark ? Colors.white60 : Colors.black54,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      DropdownMenuItem(
-                        value: 'NetBanking (SBI / HDFC / ICICI / Axis)',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.account_balance_rounded,
-                              color: Colors.green,
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'NetBanking (SBI / HDFC / ICICI)',
-                                style: TextStyle(fontSize: 12),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-                      ),
-                      DropdownMenuItem(
-                        value: 'RuPay / Debit & Credit Card',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.credit_card_rounded,
-                              color: Colors.deepOrange,
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'RuPay / Debit & Credit Card',
-                                style: TextStyle(fontSize: 12),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                        decoration: BoxDecoration(
+                          color: Colors.green.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'FIXED',
+                          style: TextStyle(
+                            color: Colors.green,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        setState(() => _selectedPaymentMethod = val);
-                      }
-                    },
                   ),
                 ),
+                if (_apiError != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: Colors.red.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: Colors.red,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _apiError!,
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
 
                 // Deposit Button
@@ -816,12 +883,12 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Payment Successful!',
+            'Payment Initiated!',
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
           ),
           const SizedBox(height: 8),
           Text(
-            '+$_submittedPoints Points Credited to Your Wallet',
+            'Redirecting to TopPay for +$_submittedPoints Points',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppConstants.primaryPink,
@@ -841,15 +908,15 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildReceiptRow(
-                  'Amount Paid:',
+                  'Amount:',
                   '₹${_formatInr(_submittedInr)} INR',
                 ),
                 const SizedBox(height: 4),
-                _buildReceiptRow('Deposit UTR:', _generatedUtr),
+                _buildReceiptRow('Order ID:', _generatedUtr),
                 const SizedBox(height: 4),
                 _buildReceiptRow(
-                  'Payment Mode:',
-                  _selectedPaymentMethod.split(' ').first,
+                  'Payment Gateway:',
+                  _fixedPaymentMethod,
                 ),
                 const SizedBox(height: 4),
                 _buildReceiptRow(
@@ -859,24 +926,44 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          if (_payUrl != null && _payUrl!.isNotEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _launchPayUrl(_payUrl!),
+                icon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 18),
+                label: const Text(
+                  'Open TopPay Payment Page',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppConstants.primaryPink,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton(
+            child: OutlinedButton(
               onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppConstants.primaryPink,
+              style: OutlinedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               child: const Text(
-                'Start Calling & Enjoy',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
+                'Done',
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ),
