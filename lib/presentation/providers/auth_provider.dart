@@ -82,6 +82,9 @@ class AuthProvider extends ChangeNotifier {
     required String password,
     required int age,
     required String gender,
+    String location = 'Delhi',
+    String? bio,
+    List<String>? tags,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -93,6 +96,9 @@ class AuthProvider extends ChangeNotifier {
         password: password,
         age: age,
         gender: gender,
+        location: location,
+        bio: bio,
+        tags: tags,
       );
       _isLoading = false;
       notifyListeners();
@@ -111,6 +117,23 @@ class AuthProvider extends ChangeNotifier {
     _currentUser = await _authRepository.updateProfile(updated);
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<bool> sendPasswordResetEmail(String email) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await _authRepository.sendPasswordResetEmail(email);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
   }
 
   Future<void> logout() async {
