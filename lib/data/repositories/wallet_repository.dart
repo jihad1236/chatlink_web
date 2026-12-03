@@ -16,6 +16,12 @@ abstract class WalletRepository {
     String? note,
   });
   Future<bool> convertPointsToDollars({required int points});
+  Future<bool> withdrawViaTopPay({
+    required int points,
+    required double inrAmount,
+    required String channel,
+    required String orderNum,
+  });
   Future<bool> claimDailyReward();
   Future<bool> deductPointsForCall({
     required int points,
@@ -201,6 +207,36 @@ class MockWalletRepository implements WalletRepository {
         type: TransactionType.convertedToUsd,
         timestamp: DateTime.now(),
         status: 'Processed',
+      ),
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> withdrawViaTopPay({
+    required int points,
+    required double inrAmount,
+    required String channel,
+    required String orderNum,
+  }) async {
+    if (points <= 0 || _pointsBalance < points) return false;
+
+    _pointsBalance -= points;
+    _dollarBalance = _pointsBalance * 0.01;
+
+    _transactions.insert(
+      0,
+      WalletTransaction(
+        id: 'tx_payout_${DateTime.now().millisecondsSinceEpoch}',
+        title: 'Withdraw via TopPay ($channel)',
+        description:
+            'Payout ₹${inrAmount.toStringAsFixed(inrAmount == inrAmount.roundToDouble() ? 0 : 2)} INR ($points Pts)',
+        points: -points,
+        dollarAmount: -(points * 0.01),
+        type: TransactionType.topPayPayout,
+        timestamp: DateTime.now(),
+        status: 'Processing',
+        referenceId: orderNum,
       ),
     );
     return true;

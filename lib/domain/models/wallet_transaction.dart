@@ -9,6 +9,7 @@ enum TransactionType {
   transferSent,
   transferReceived,
   convertedToUsd,
+  topPayPayout,
 }
 
 class WalletTransaction {

@@ -4,10 +4,13 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/app_asset_icon.dart';
+import '../../../data/services/toppay_service.dart';
 import '../../../domain/models/wallet_transaction.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/wallet_provider.dart';
 import 'convert_dollars_dialog.dart';
 import 'toppay_deposit_dialog.dart';
+import 'toppay_withdraw_dialog.dart';
 import 'transfer_points_dialog.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -276,8 +279,17 @@ class _WalletScreenState extends State<WalletScreen> {
             colors: [Color(0xFF00B0FF), Color(0xFF00E676)],
           ),
           title: 'Deposit',
-          subtitle: 'UPI & INR',
+          subtitle: 'TopPay INR',
           onTap: () => TopPayDepositDialog.show(context),
+        ),
+        _buildActionButton(
+          icon: Icons.account_balance_wallet_rounded,
+          gradient: const LinearGradient(
+            colors: [Color(0xFF7C4DFF), Color(0xFFFF4081)],
+          ),
+          title: 'Withdraw',
+          subtitle: 'Bank & UPI',
+          onTap: () => TopPayWithdrawDialog.show(context),
         ),
         _buildActionButton(
           icon: Icons.send_rounded,
@@ -485,6 +497,50 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
+  Future<void> _queryOrderStatus(WalletTransaction tx) async {
+    final orderNum = tx.referenceId;
+    if (orderNum == null || orderNum.isEmpty) return;
+
+    final service = TopPayService();
+    final isPayout = tx.type == TransactionType.topPayPayout ||
+        orderNum.startsWith('CASH_');
+
+    try {
+      final query = isPayout
+          ? await service.queryPayoutOrder(orderNum: orderNum)
+          : await service.queryPayOrder(orderNum: orderNum);
+
+      if (!mounted) return;
+      String? userId;
+      try {
+        userId = context.read<AuthProvider>().currentUser?.id;
+      } catch (_) {}
+
+      if (isPayout) {
+        await service.updatePayoutStatus(query: query, userId: userId);
+      } else {
+        await service.updatePayinStatus(query: query, userId: userId);
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Order $orderNum: ${query.statusLabel} (₹${query.realAmount.isNotEmpty ? query.realAmount : query.orderAmount})',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
   Widget _buildTransactionTile(WalletTransaction tx, bool isDark) {
     final displayTitle = tx.title
         .replaceAll('Indian TopPay Deposit', 'Deposit')
@@ -497,77 +553,85 @@ class _WalletScreenState extends State<WalletScreen> {
         .replaceAll('Indian ', '')
         .replaceAll('TopPay', '');
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark ? AppConstants.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white10 : const Color(0xFFF1F5F9),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: (tx.isCredit ? Colors.green : Colors.redAccent).withValues(
-                alpha: 0.12,
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              tx.isCredit
-                  ? Icons.arrow_downward_rounded
-                  : Icons.arrow_upward_rounded,
-              color: tx.isCredit ? Colors.green : Colors.redAccent,
-              size: 18,
-            ),
+    final canQueryOrder =
+        tx.referenceId != null && tx.referenceId!.isNotEmpty;
+
+    return InkWell(
+      onTap: canQueryOrder ? () => _queryOrderStatus(tx) : null,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark ? AppConstants.darkCard : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? Colors.white10 : const Color(0xFFF1F5F9),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: (tx.isCredit ? Colors.green : Colors.redAccent)
+                    .withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                tx.isCredit
+                    ? Icons.arrow_downward_rounded
+                    : Icons.arrow_upward_rounded,
+                color: tx.isCredit ? Colors.green : Colors.redAccent,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    displayTitle,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    canQueryOrder
+                        ? '$displayDescription • Tap to check status'
+                        : displayDescription,
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  displayTitle,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                  '${tx.isCredit ? '+' : ''}${tx.points} Pts',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
                     fontSize: 14,
+                    color: tx.isCredit ? Colors.green : Colors.redAccent,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  displayDescription,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  _formatDate(tx.timestamp),
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
                 ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${tx.isCredit ? '+' : ''}${tx.points} Pts',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  color: tx.isCredit ? Colors.green : Colors.redAccent,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                _formatDate(tx.timestamp),
-                style: const TextStyle(fontSize: 10, color: Colors.grey),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

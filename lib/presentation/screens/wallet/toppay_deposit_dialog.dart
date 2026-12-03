@@ -11,7 +11,9 @@ import '../../providers/auth_provider.dart';
 import '../../providers/wallet_provider.dart';
 
 class TopPayDepositDialog extends StatefulWidget {
-  const TopPayDepositDialog({super.key});
+  final TopPayService? topPayService;
+
+  const TopPayDepositDialog({super.key, this.topPayService});
 
   static Future<void> show(BuildContext context) {
     return showDialog(
@@ -68,23 +70,38 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
 
   static const String _fixedPaymentMethod = 'TopPay';
 
-  final TopPayService _topPayService = TopPayService();
+  late final TopPayService _topPayService;
+  final TextEditingController _utrController = TextEditingController();
 
   int _selectedIndex = 1; // 1000 Points selected by default
   bool _isCustomMode = false;
   String? _amountError;
   String? _apiError;
+  String? _statusMessage;
   bool _isProcessing = false;
+  bool _isQuerying = false;
+  bool _isSupplementing = false;
   bool _isSuccess = false;
+  bool _walletCredited = false;
   String _generatedUtr = '';
+  String _platOrderNum = '';
+  String? _upiId;
   String? _payUrl;
+  TopPayQueryResult? _queryResult;
   double _submittedInr = 0;
   int _submittedPoints = 0;
   int _submittedMinutes = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _topPayService = widget.topPayService ?? TopPayService();
+  }
+
+  @override
   void dispose() {
     _customAmountController.dispose();
+    _utrController.dispose();
     super.dispose();
   }
 
@@ -185,33 +202,126 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
         points: points,
         minutes: minutes,
         user: authProvider?.currentUser,
+        walletCredited: false,
       );
-
-      if (!mounted) return;
-      final wallet = context.read<WalletProvider>();
-      await wallet.depositTopPay(
-        points: points,
-        inrAmount: inrAmount,
-        paymentMethod: _fixedPaymentMethod,
-        utrNumber: order.orderNum,
-      );
-
-      await _launchPayUrl(order.payUrl);
 
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
         _isSuccess = true;
+        _walletCredited = false;
         _generatedUtr = order.orderNum;
+        _platOrderNum = order.platOrderNum;
+        _upiId = order.upi;
         _payUrl = order.payUrl;
         _submittedInr = inrAmount;
         _submittedPoints = points;
         _submittedMinutes = minutes;
       });
+
+      await _launchPayUrl(order.payUrl);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
+        _apiError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> _checkPaymentStatus() async {
+    if (_generatedUtr.isEmpty) return;
+    setState(() {
+      _isQuerying = true;
+      _apiError = null;
+      _statusMessage = null;
+    });
+
+    try {
+      final query = await _topPayService.queryPayOrder(orderNum: _generatedUtr);
+      if (!mounted) return;
+
+      AuthProvider? authProvider;
+      try {
+        authProvider = context.read<AuthProvider>();
+      } catch (_) {}
+
+      bool newlyCredited = false;
+      if (query.isSuccess && !_walletCredited) {
+        final wallet = context.read<WalletProvider>();
+        await wallet.depositTopPay(
+          points: _submittedPoints,
+          inrAmount: _submittedInr,
+          paymentMethod: _fixedPaymentMethod,
+          utrNumber: _generatedUtr,
+        );
+        newlyCredited = true;
+      }
+
+      await _topPayService.updatePayinStatus(
+        query: query,
+        userId: authProvider?.currentUser?.id,
+        walletCredited: newlyCredited ? true : _walletCredited,
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _isQuerying = false;
+        _queryResult = query;
+        if (newlyCredited) _walletCredited = true;
+        _statusMessage = query.isSuccess
+            ? 'Payment confirmed! +$_submittedPoints Points credited.'
+            : 'Current status: ${query.statusLabel} (${query.status})';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isQuerying = false;
+        _apiError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> _submitUtrSupplement() async {
+    final utr = _utrController.text.trim();
+    if (utr.length < 6 || utr.length > 64) {
+      setState(() => _apiError = 'UTR must be between 6 and 64 characters');
+      return;
+    }
+
+    setState(() {
+      _isSupplementing = true;
+      _apiError = null;
+      _statusMessage = null;
+    });
+
+    try {
+      final msg = await _topPayService.supplementPayOrder(
+        orderNum: _generatedUtr,
+        utr: utr,
+      );
+      if (!mounted) return;
+
+      AuthProvider? authProvider;
+      try {
+        authProvider = context.read<AuthProvider>();
+      } catch (_) {}
+
+      await _topPayService.updatePayinSupplement(
+        orderNum: _generatedUtr,
+        utr: utr,
+        userId: authProvider?.currentUser?.id,
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _isSupplementing = false;
+        _statusMessage = 'UTR submitted: $msg';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSupplementing = false;
         _apiError = e.toString().replaceFirst('Exception: ', '');
       });
     }
@@ -228,7 +338,9 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
 
     final activeInr = _activeInrAmount;
     final activePoints = _activePoints;
-    final canSubmit = !_isProcessing && (!_isCustomMode || _amountError == null && activeInr >= _minCustomInr);
+    final canSubmit =
+        !_isProcessing &&
+        (!_isCustomMode || _amountError == null && activeInr >= _minCustomInr);
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -245,21 +357,10 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 // Dialog Header
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF00B0FF), Color(0xFF00E676)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.flash_on_rounded,
-                        color: Colors.white,
-                        size: 22,
-                      ),
+                    Image.asset(
+                      "assets/icons/toppay.png",
+                      width: 40,
+                      height: 40,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -368,7 +469,9 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                           isDark: isDark,
                           onTap: () => setState(() {
                             _isCustomMode = true;
-                            _onCustomAmountChanged(_customAmountController.text);
+                            _onCustomAmountChanged(
+                              _customAmountController.text,
+                            );
                           }),
                         ),
                       ),
@@ -399,8 +502,8 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                           color: isSelected
                               ? AppConstants.primaryPink.withValues(alpha: 0.12)
                               : (isDark
-                                  ? const Color(0xFF241538)
-                                  : const Color(0xFFF8FAFC)),
+                                    ? const Color(0xFF241538)
+                                    : const Color(0xFFF8FAFC)),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isSelected
@@ -526,52 +629,60 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: _quickCustomAmounts.map((amt) {
-                      final isSelected =
-                          _customAmountController.text.trim() == '$amt';
-                      return InkWell(
-                        onTap: () {
-                          _customAmountController.text = '$amt';
-                          _customAmountController.selection =
-                              TextSelection.fromPosition(
-                            TextPosition(
-                              offset: _customAmountController.text.length,
+                    children: _quickCustomAmounts
+                        .map((amt) {
+                          final isSelected =
+                              _customAmountController.text.trim() == '$amt';
+                          return InkWell(
+                            onTap: () {
+                              _customAmountController.text = '$amt';
+                              _customAmountController
+                                  .selection = TextSelection.fromPosition(
+                                TextPosition(
+                                  offset: _customAmountController.text.length,
+                                ),
+                              );
+                              _onCustomAmountChanged('$amt');
+                            },
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppConstants.primaryPink.withValues(
+                                        alpha: 0.16,
+                                      )
+                                    : (isDark
+                                          ? const Color(0xFF241538)
+                                          : const Color(0xFFF1F5F9)),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppConstants.primaryPink
+                                      : (isDark
+                                            ? Colors.white12
+                                            : Colors.black12),
+                                ),
+                              ),
+                              child: Text(
+                                '₹$amt',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: isSelected
+                                      ? AppConstants.primaryPink
+                                      : (isDark
+                                            ? Colors.white70
+                                            : Colors.black87),
+                                ),
+                              ),
                             ),
                           );
-                          _onCustomAmountChanged('$amt');
-                        },
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppConstants.primaryPink.withValues(alpha: 0.16)
-                                : (isDark
-                                    ? const Color(0xFF241538)
-                                    : const Color(0xFFF1F5F9)),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppConstants.primaryPink
-                                  : (isDark ? Colors.white12 : Colors.black12),
-                            ),
-                          ),
-                          child: Text(
-                            '₹$amt',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: isSelected
-                                  ? AppConstants.primaryPink
-                                  : (isDark ? Colors.white70 : Colors.black87),
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(growable: false),
+                        })
+                        .toList(growable: false),
                   ),
                   const SizedBox(height: 12),
                   Container(
@@ -658,19 +769,10 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF00B0FF), Color(0xFF00E676)],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.flash_on_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
+                      Image.asset(
+                        "assets/icons/toppay.png",
+                        width: 40,
+                        height: 40,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -758,8 +860,8 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                     onPressed: canSubmit ? _processTopPayDeposit : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppConstants.primaryPink,
-                      disabledBackgroundColor:
-                          AppConstants.primaryPink.withValues(alpha: 0.4),
+                      disabledBackgroundColor: AppConstants.primaryPink
+                          .withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -863,85 +965,211 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
   }
 
   Widget _buildSuccessDialog(BuildContext context, bool isDark) {
+    final statusText = _queryResult != null
+        ? '${_queryResult!.statusLabel} (${_queryResult!.status})'
+        : 'Created (10)';
+
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       backgroundColor: isDark ? const Color(0xFF1B0F2A) : Colors.white,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFE8F5E9),
-              shape: BoxShape.circle,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Color(0xFFE8F5E9),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                _walletCredited
+                    ? Icons.verified_rounded
+                    : Icons.check_circle_rounded,
+                color: Colors.green,
+                size: 54,
+              ),
             ),
-            child: const Icon(
-              Icons.check_circle_rounded,
-              color: Colors.green,
-              size: 54,
+            const SizedBox(height: 16),
+            Text(
+              _walletCredited ? 'Payment Confirmed!' : 'Payment Initiated!',
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
             ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Payment Initiated!',
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Redirecting to TopPay for +$_submittedPoints Points',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppConstants.primaryPink,
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
+            const SizedBox(height: 8),
+            Text(
+              _walletCredited
+                  ? '+$_submittedPoints Points Credited to Wallet'
+                  : 'Complete payment on TopPay for +$_submittedPoints Points',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppConstants.primaryPink,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white10 : const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.white10 : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildReceiptRow(
+                    'Amount:',
+                    '₹${_formatInr(_submittedInr)} INR',
+                  ),
+                  const SizedBox(height: 6),
+                  _buildReceiptRow(
+                    'Order ID:',
+                    _generatedUtr,
+                    copyLabel: 'Order ID',
+                  ),
+                  if (_platOrderNum.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    _buildReceiptRow(
+                      'Platform Order:',
+                      _platOrderNum,
+                      copyLabel: 'Platform Order No.',
+                    ),
+                  ],
+                  if (_upiId != null && _upiId!.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    _buildReceiptRow(
+                      'UPI ID:',
+                      _upiId!,
+                      copyLabel: 'UPI ID',
+                      highlight: true,
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  _buildReceiptRow('Status:', statusText),
+                  const SizedBox(height: 6),
+                  _buildReceiptRow('Payment Gateway:', _fixedPaymentMethod),
+                  const SizedBox(height: 6),
+                  _buildReceiptRow(
+                    'Calling Talk Time:',
+                    '≈ $_submittedMinutes mins (100 Pts/min)',
+                  ),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildReceiptRow(
-                  'Amount:',
-                  '₹${_formatInr(_submittedInr)} INR',
+            if (_statusMessage != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _statusMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(height: 4),
-                _buildReceiptRow('Order ID:', _generatedUtr),
-                const SizedBox(height: 4),
-                _buildReceiptRow(
-                  'Payment Gateway:',
-                  _fixedPaymentMethod,
+              ),
+            ],
+            if (_apiError != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _apiError!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(height: 4),
-                _buildReceiptRow(
-                  'Calling Talk Time:',
-                  '≈ $_submittedMinutes mins (100 Pts/min)',
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_payUrl != null && _payUrl!.isNotEmpty) ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _launchPayUrl(_payUrl!),
-                icon: const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 18),
-                label: const Text(
-                  'Open TopPay Payment Page',
-                  style: TextStyle(
+              ),
+            ],
+            const SizedBox(height: 14),
+            if (_payUrl != null && _payUrl!.isNotEmpty) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _launchPayUrl(_payUrl!),
+                  icon: const Icon(
+                    Icons.open_in_new_rounded,
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    'Open TopPay Payment Page',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppConstants.primaryPink,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.primaryPink,
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white10 : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.link_rounded,
+                      size: 14,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _payUrl!,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => _copyToClipboard('Payment Link', _payUrl!),
+                      borderRadius: BorderRadius.circular(6),
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Icon(
+                          Icons.copy_rounded,
+                          size: 15,
+                          color: AppConstants.primaryPink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _isQuerying ? null : _checkPaymentStatus,
+                icon: _isQuerying
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(
+                  _isQuerying ? 'Checking Status...' : 'Check Payment Status',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -949,37 +1177,118 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            const SizedBox(height: 12),
+            // UTR Supplement Section
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _utrController,
+                    style: const TextStyle(fontSize: 12),
+                    decoration: InputDecoration(
+                      hintText: 'Enter 12-digit UTR (if paid)',
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: const Text(
-                'Done',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _isSupplementing ? null : _submitUtrSupplement,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF00B0FF),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    _isSupplementing ? '...' : 'Submit UTR',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Done',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildReceiptRow(String title, String value) {
+  Future<void> _copyToClipboard(String label, String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$label copied: $value'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Widget _buildReceiptRow(
+    String title,
+    String value, {
+    String? copyLabel,
+    bool highlight = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: highlight ? AppConstants.primaryPink : null,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (copyLabel != null) ...[
+                const SizedBox(width: 4),
+                InkWell(
+                  onTap: () => _copyToClipboard(copyLabel, value),
+                  borderRadius: BorderRadius.circular(6),
+                  child: const Padding(
+                    padding: EdgeInsets.all(2),
+                    child: Icon(
+                      Icons.copy_rounded,
+                      size: 14,
+                      color: AppConstants.primaryPink,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ],
     );

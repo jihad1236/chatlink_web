@@ -151,6 +151,33 @@ class WalletProvider extends ChangeNotifier {
     }
   }
 
+  /// Withdraw INR via TopPay Payout
+  Future<bool> withdrawViaTopPay({
+    required int points,
+    required double inrAmount,
+    required String channel,
+    required String orderNum,
+  }) async {
+    if (points > _pointsBalance || points <= 0) return false;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final success = await _repository.withdrawViaTopPay(
+        points: points,
+        inrAmount: inrAmount,
+        channel: channel,
+        orderNum: orderNum,
+      );
+      if (success) {
+        await _loadWallet();
+      }
+      return success;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   /// Deduct 100 points for a call minute (Audio Call / Video Call / Live Session)
   Future<bool> deductCallMinute({
     required String callType,
