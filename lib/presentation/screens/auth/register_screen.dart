@@ -18,9 +18,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _ageController = TextEditingController(text: '23');
+  final _ageController = TextEditingController();
+  final _bioController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  String _selectedGender = 'Female';
+
+  String? _selectedGender;
+  String? _selectedLocation;
+
+  static const List<String> _cities = [
+    'Delhi',
+    'Mumbai',
+    'Bengaluru',
+    'Pune',
+    'Hyderabad',
+    'Goa',
+    'Kolkata',
+    'Jaipur',
+  ];
+
+  static const List<String> _availableInterests = [
+    'Travel',
+    'Music',
+    'Coffee',
+    'Reading',
+    'Fitness',
+    'Cooking',
+    'Photography',
+    'Art',
+    'Movies',
+  ];
+
+  final Set<String> _selectedInterests = {};
 
   @override
   void dispose() {
@@ -28,26 +56,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _ageController.dispose();
+    _bioController.dispose();
     super.dispose();
   }
 
-  void _handleRegister() async {
+  Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
     final wallet = context.read<WalletProvider>();
+    final messenger = ScaffoldMessenger.of(context);
 
     final success = await auth.register(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
-      age: int.tryParse(_ageController.text) ?? 23,
-      gender: _selectedGender,
+      age: int.tryParse(_ageController.text) ?? 18,
+      gender: _selectedGender ?? 'Female',
+      location: _selectedLocation ?? 'Delhi',
+      bio: _bioController.text.trim(),
+      tags: _selectedInterests.toList(growable: false),
     );
     if (!mounted) return;
     if (success) {
       await wallet.awardSignupBonus();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(
           content: Text(
             '🎉 Welcome to HeartLink! 500 Bonus Points credited to your Wallet!',
@@ -60,6 +93,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
         MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
         (route) => false,
       );
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            auth.errorMessage ?? 'Could not create account. Please try again.',
+          ),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
     }
   }
 
@@ -67,6 +109,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final fieldFill = isDark
+        ? const Color(0xFF1F142D)
+        : const Color(0xFFF3F4F6);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Create Account')),
@@ -82,9 +127,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   Center(
                     child: Image.asset(
-                      'assets/images/HeartLink Glossy Heart Logo.png',
-
-                      height: 80,
+                      'assets/images/HeartLink Neon Glossy Emblem (1).png',
+                      height: 88,
+                      fit: BoxFit.contain,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -109,28 +154,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 22),
 
                   // Name
                   TextFormField(
                     controller: _nameController,
+                    autofillHints: const [],
+                    autocorrect: false,
+                    enableSuggestions: false,
                     decoration: InputDecoration(
                       labelText: 'Full Name',
+                      hintText: 'Enter your full name',
                       prefixIcon: const Icon(
                         Icons.person_outline,
                         color: AppConstants.primaryPink,
                       ),
                       filled: true,
-                      fillColor: isDark
-                          ? const Color(0xFF1F142D)
-                          : const Color(0xFFF3F4F6),
+                      fillColor: fieldFill,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
                       ),
                     ),
-                    validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Enter your name' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Enter your name'
+                        : null,
                   ),
                   const SizedBox(height: 14),
 
@@ -149,9 +197,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: AppConstants.primaryPink,
                             ),
                             filled: true,
-                            fillColor: isDark
-                                ? const Color(0xFF1F142D)
-                                : const Color(0xFFF3F4F6),
+                            fillColor: fieldFill,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
@@ -170,6 +216,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedGender,
                           isExpanded: true,
+                          hint: const Text('Select'),
                           decoration: InputDecoration(
                             labelText: 'Gender',
                             prefixIcon: const Icon(
@@ -177,9 +224,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: AppConstants.primaryPink,
                             ),
                             filled: true,
-                            fillColor: isDark
-                                ? const Color(0xFF1F142D)
-                                : const Color(0xFFF3F4F6),
+                            fillColor: fieldFill,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
@@ -202,6 +247,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               child: Text('Non-Binary'),
                             ),
                           ],
+                          validator: (v) =>
+                              v == null ? 'Select gender' : null,
                           onChanged: (v) {
                             if (v != null) setState(() => _selectedGender = v);
                           },
@@ -211,10 +258,114 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 14),
 
+                  // City / Location
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedLocation,
+                    isExpanded: true,
+                    hint: const Text('Select your city'),
+                    decoration: InputDecoration(
+                      labelText: 'City / Location',
+                      prefixIcon: const Icon(
+                        Icons.location_on_outlined,
+                        color: AppConstants.primaryPink,
+                      ),
+                      filled: true,
+                      fillColor: fieldFill,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    dropdownColor: isDark
+                        ? const Color(0xFF1F142D)
+                        : Colors.white,
+                    items: _cities
+                        .map(
+                          (city) =>
+                              DropdownMenuItem(value: city, child: Text(city)),
+                        )
+                        .toList(growable: false),
+                    validator: (v) => v == null ? 'Select your city' : null,
+                    onChanged: (v) {
+                      if (v != null) setState(() => _selectedLocation = v);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Bio / About Me
+                  TextFormField(
+                    controller: _bioController,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'About You (Bio)',
+                      hintText: 'Share your vibe, hobbies, or what you are looking for...',
+                      prefixIcon: const Icon(
+                        Icons.edit_note_rounded,
+                        color: AppConstants.primaryPink,
+                      ),
+                      filled: true,
+                      fillColor: fieldFill,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Interests
+                  const Text(
+                    'Select Your Interests',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: _availableInterests
+                        .map((interest) {
+                          final selected = _selectedInterests.contains(
+                            interest,
+                          );
+                          return FilterChip(
+                            label: Text(
+                              interest,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: selected
+                                    ? Colors.white
+                                    : (isDark
+                                          ? Colors.white70
+                                          : Colors.black87),
+                              ),
+                            ),
+                            selected: selected,
+                            selectedColor: AppConstants.primaryPink,
+                            backgroundColor: fieldFill,
+                            checkmarkColor: Colors.white,
+                            onSelected: (val) {
+                              setState(() {
+                                if (val) {
+                                  _selectedInterests.add(interest);
+                                } else if (_selectedInterests.length > 1) {
+                                  _selectedInterests.remove(interest);
+                                }
+                              });
+                            },
+                          );
+                        })
+                        .toList(growable: false),
+                  ),
+                  const SizedBox(height: 14),
+
                   // Email
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [],
+                    autocorrect: false,
+                    enableSuggestions: false,
                     decoration: InputDecoration(
                       labelText: 'Email Address',
                       prefixIcon: const Icon(
@@ -222,9 +373,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         color: AppConstants.primaryPink,
                       ),
                       filled: true,
-                      fillColor: isDark
-                          ? const Color(0xFF1F142D)
-                          : const Color(0xFFF3F4F6),
+                      fillColor: fieldFill,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
@@ -240,6 +389,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
+                    autofillHints: const [],
+                    autocorrect: false,
+                    enableSuggestions: false,
                     decoration: InputDecoration(
                       labelText: 'Create Password',
                       prefixIcon: const Icon(
@@ -247,9 +399,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         color: AppConstants.primaryPink,
                       ),
                       filled: true,
-                      fillColor: isDark
-                          ? const Color(0xFF1F142D)
-                          : const Color(0xFFF3F4F6),
+                      fillColor: fieldFill,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
