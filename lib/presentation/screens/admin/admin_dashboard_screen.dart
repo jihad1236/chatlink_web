@@ -6,6 +6,7 @@ import '../../../core/widgets/optimized_image.dart';
 import '../../../core/widgets/trust_badge.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/firebase_auth_repository.dart';
+import '../../../data/services/toppay_service.dart';
 import '../../../domain/models/user_profile.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/discovery_provider.dart';
@@ -24,12 +25,82 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   List<UserProfile>? _firestoreUsers;
   bool _isLoadingUsers = false;
 
+  final TopPayService _topPayService = TopPayService();
+  TopPayMerchantBalance? _merchantBalance;
+  TopPayHealthResult? _gatewayHealth;
+  List<Map<String, dynamic>> _payinRecords = [];
+  List<Map<String, dynamic>> _payoutRecords = [];
+  bool _isLoadingTopPay = false;
+  String? _topPayError;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUsers(forceRefresh: false);
+      _loadTopPayData();
     });
+  }
+
+  Future<void> _loadTopPayData() async {
+    setState(() {
+      _isLoadingTopPay = true;
+      _topPayError = null;
+    });
+    try {
+      final results = await Future.wait([
+        _topPayService.getMerchantBalance(),
+        _topPayService.checkHealth(),
+        _topPayService.fetchPayinRecords(limit: 10),
+        _topPayService.fetchPayoutRecords(limit: 10),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _merchantBalance = results[0] as TopPayMerchantBalance;
+        _gatewayHealth = results[1] as TopPayHealthResult;
+        _payinRecords = results[2] as List<Map<String, dynamic>>;
+        _payoutRecords = results[3] as List<Map<String, dynamic>>;
+        _isLoadingTopPay = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingTopPay = false;
+        _topPayError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> _refreshOrderStatus({
+    required String orderNum,
+    required bool isPayout,
+    String? userId,
+  }) async {
+    try {
+      final query = isPayout
+          ? await _topPayService.queryPayoutOrder(orderNum: orderNum)
+          : await _topPayService.queryPayOrder(orderNum: orderNum);
+      if (isPayout) {
+        await _topPayService.updatePayoutStatus(query: query, userId: userId);
+      } else {
+        await _topPayService.updatePayinStatus(query: query, userId: userId);
+      }
+      await _loadTopPayData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$orderNum updated: ${query.statusLabel} (${query.status})'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
   }
 
   Future<void> _loadUsers({required bool forceRefresh}) async {
@@ -171,6 +242,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 28),
+
+            // TopPay Merchant Balance, Health & Payin/Payout Monitor
+            _buildTopPayAdminSection(isDark),
             const SizedBox(height: 28),
 
             // Google Play App Metadata Status Card (from user details)
@@ -738,6 +813,206 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       SnackBar(
         content: Text('Deleted ${user.name} from users collection.'),
       ),
+    );
+  }
+
+  Widget _buildTopPayAdminSection(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? AppConstants.darkCard : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.account_balance_wallet_rounded,
+                      color: Colors.green, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'TopPay Merchant Gateway & Orders',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              IconButton(
+                onPressed: _isLoadingTopPay ? null : _loadTopPayData,
+                icon: _isLoadingTopPay
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded),
+                tooltip: 'Refresh TopPay Balance & Orders',
+              ),
+            ],
+          ),
+          if (_topPayError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _topPayError!,
+              style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (_merchantBalance != null || _gatewayHealth != null)
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                if (_merchantBalance != null) ...[
+                  _buildMiniMetric(
+                    'Merchant Balance',
+                    '₹${_merchantBalance!.balance}',
+                    Colors.green,
+                    isDark,
+                  ),
+                  _buildMiniMetric(
+                    'Total Amount',
+                    '₹${_merchantBalance!.totalAmount}',
+                    Colors.blueAccent,
+                    isDark,
+                  ),
+                  _buildMiniMetric(
+                    'Frozen Amount',
+                    '₹${_merchantBalance!.freeze}',
+                    Colors.orangeAccent,
+                    isDark,
+                  ),
+                ],
+                if (_gatewayHealth != null)
+                  _buildMiniMetric(
+                    'Gateway Health',
+                    '${_gatewayHealth!.status.toUpperCase()} (${_gatewayHealth!.uptime.toStringAsFixed(0)}s)',
+                    Colors.teal,
+                    isDark,
+                  ),
+              ],
+            ),
+          const SizedBox(height: 16),
+          const Text(
+            'Recent Pay-In Orders (Firestore: payin)',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          _buildOrderMonitorList(_payinRecords, isPayout: false, isDark: isDark),
+          const SizedBox(height: 16),
+          const Text(
+            'Recent Payout Orders (Firestore: payout)',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          _buildOrderMonitorList(_payoutRecords, isPayout: true, isDark: isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMiniMetric(
+    String label,
+    String value,
+    Color color,
+    bool isDark,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: isDark ? Colors.white60 : Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderMonitorList(
+    List<Map<String, dynamic>> records, {
+    required bool isPayout,
+    required bool isDark,
+  }) {
+    if (records.isEmpty) {
+      return Text(
+        isPayout ? 'No payout records yet.' : 'No pay-in records yet.',
+        style: const TextStyle(fontSize: 12, color: Colors.grey),
+      );
+    }
+    return Column(
+      children: records.map((rec) {
+        final orderNum = (rec['orderNum'] ?? rec['id'] ?? '').toString();
+        final userName = (rec['userName'] ?? 'Guest').toString();
+        final amount = (rec['inrAmount'] ?? rec['orderAmount'] ?? '0').toString();
+        final status = (rec['status'] ?? 'created').toString();
+        final userId = rec['userId']?.toString();
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: isDark ? Colors.white10 : const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$orderNum • ₹$amount',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      'User: $userName • Status: $status',
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.sync_rounded, size: 18),
+                tooltip: 'Query Live Status',
+                onPressed: orderNum.isEmpty
+                    ? null
+                    : () => _refreshOrderStatus(
+                          orderNum: orderNum,
+                          isPayout: isPayout,
+                          userId: userId,
+                        ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }
