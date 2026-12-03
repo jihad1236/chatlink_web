@@ -4,6 +4,9 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/app_asset_icon.dart';
 import '../../../core/widgets/optimized_image.dart';
 import '../../../core/widgets/trust_badge.dart';
+import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/firebase_auth_repository.dart';
+import '../../../domain/models/user_profile.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/discovery_provider.dart';
 
@@ -16,7 +19,35 @@ class AdminDashboardScreen extends StatefulWidget {
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   final Set<String> _bannedUserIds = {};
+  final Set<String> _deletedUserIds = {};
   final Map<String, String> _customTrustLevels = {};
+  List<UserProfile>? _firestoreUsers;
+  bool _isLoadingUsers = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUsers(forceRefresh: false);
+    });
+  }
+
+  Future<void> _loadUsers({required bool forceRefresh}) async {
+    final authRepo = context.read<AuthRepository>();
+    if (authRepo is! FirebaseAuthRepository) return;
+    setState(() => _isLoadingUsers = true);
+    try {
+      final fetched = await authRepo.fetchUsers(forceRefresh: forceRefresh);
+      if (!mounted) return;
+      setState(() {
+        _firestoreUsers = fetched;
+        _isLoadingUsers = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoadingUsers = false);
+    }
+  }
 
   final List<Map<String, String>> _emergencyIncidentLogs = [
     {
@@ -86,8 +117,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
         actions: [
           TextButton.icon(
-            onPressed: () {
-              auth.logout();
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              await auth.logout();
+              if (!mounted) return;
+              navigator.popUntil((route) => route.isFirst);
             },
             icon: const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 18),
             label: const Text('Exit Admin', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
@@ -191,142 +225,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             const SizedBox(height: 28),
 
-            // User Management Table / List
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Community User Management',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '${users.length} Registered Singles',
-                  style: const TextStyle(color: Colors.grey, fontSize: 13),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            Container(
-              decoration: BoxDecoration(
-                color: isDark ? AppConstants.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: isDark ? Colors.white12 : const Color(0xFFE2E8F0)),
-              ),
-              child: ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: users.length,
-                separatorBuilder: (context, index) => Divider(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0), height: 1),
-                itemBuilder: (context, index) {
-                  final user = users[index];
-                  final isBanned = _bannedUserIds.contains(user.id);
-                  final trust = _customTrustLevels[user.id] ?? user.trustLevel;
-
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        ClipOval(
-                          child: OptimizedImage(
-                            imagePath: user.imagePath,
-                            width: 44,
-                            height: 44,
-                            fit: BoxFit.cover,
-                            cacheWidth: 100,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${user.name}, ${user.age}',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                      decoration: isBanned ? TextDecoration.lineThrough : null,
-                                      color: isBanned ? Colors.red : (isDark ? Colors.white : Colors.black87),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  TrustBadge(status: trust, isPill: true),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${user.location} • ${user.email}',
-                                style: const TextStyle(fontSize: 12, color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Upgrade Trust Button
-                        PopupMenuButton<String>(
-                          tooltip: 'Change Trust Level',
-                          initialValue: trust,
-                          onSelected: (lvl) {
-                            setState(() {
-                              _customTrustLevels[user.id] = lvl;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Updated ${user.name} trust to $lvl')),
-                            );
-                          },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'VERIFIED', child: Text('Set: VERIFIED')),
-                            PopupMenuItem(value: 'HIGH TRUST', child: Text('Set: HIGH TRUST')),
-                            PopupMenuItem(value: 'LOW TRUST', child: Text('Set: LOW TRUST')),
-                          ],
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: AppConstants.primaryPink.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AppAssetIcon(AppIcons.security, size: 14),
-                                SizedBox(width: 4),
-                                Text('Trust Badge', style: TextStyle(color: AppConstants.primaryPink, fontSize: 11, fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-
-                        // Ban / Unban Toggle Button
-                        ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              if (isBanned) {
-                                _bannedUserIds.remove(user.id);
-                              } else {
-                                _bannedUserIds.add(user.id);
-                              }
-                            });
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isBanned ? Colors.green : Colors.redAccent,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          child: Text(
-                            isBanned ? 'Unban' : 'Ban User',
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
+            // User Management Table / List (Live from Firestore `users` collection)
+            _buildFirestoreUsersSection(context, isDark, users),
             const SizedBox(height: 28),
 
             // Emergency SOS Logs Section
@@ -426,6 +326,418 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         const SizedBox(height: 2),
         Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
       ],
+    );
+  }
+
+  Widget _buildFirestoreUsersSection(
+    BuildContext context,
+    bool isDark,
+    List<UserProfile> fallbackUsers,
+  ) {
+    final authRepo = context.read<AuthRepository>();
+    if (authRepo is FirebaseAuthRepository) {
+      final firestoreUsers = _firestoreUsers ?? const <UserProfile>[];
+      final displayUsers = (firestoreUsers.isNotEmpty
+              ? firestoreUsers
+              : fallbackUsers)
+          .where((u) => !_deletedUserIds.contains(u.id))
+          .toList(growable: false);
+      return _buildUsersListCard(
+        context,
+        isDark,
+        displayUsers,
+        isLiveFirestore: firestoreUsers.isNotEmpty,
+        firebaseRepo: authRepo,
+      );
+    }
+    final filteredFallback = fallbackUsers
+        .where((u) => !_deletedUserIds.contains(u.id))
+        .toList(growable: false);
+    return _buildUsersListCard(context, isDark, filteredFallback);
+  }
+
+  Widget _buildUsersListCard(
+    BuildContext context,
+    bool isDark,
+    List<UserProfile> users, {
+    bool isLiveFirestore = false,
+    FirebaseAuthRepository? firebaseRepo,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'Users Collection',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                if (isLiveFirestore) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppConstants.onlineGreen.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'Firestore',
+                      style: TextStyle(
+                        color: AppConstants.onlineGreen,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+                if (firebaseRepo != null) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Refresh Users',
+                    onPressed: _isLoadingUsers
+                        ? null
+                        : () => _loadUsers(forceRefresh: true),
+                    icon: _isLoadingUsers
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh_rounded, size: 18),
+                  ),
+                ],
+              ],
+            ),
+            Text(
+              '${users.length} Registered Users',
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: isDark ? AppConstants.darkCard : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+            ),
+          ),
+          child: ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: users.length,
+            separatorBuilder: (context, index) => Divider(
+              color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+              height: 1,
+            ),
+            itemBuilder: (context, index) {
+              final user = users[index];
+              final isBanned = _bannedUserIds.contains(user.id);
+              final trust = _customTrustLevels[user.id] ?? user.trustLevel;
+
+              return Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    ClipOval(
+                      child: OptimizedImage(
+                        imagePath: user.imagePath,
+                        width: 44,
+                        height: 44,
+                        fit: BoxFit.cover,
+                        cacheWidth: 100,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${user.name}, ${user.age}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    decoration: isBanned
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: isBanned
+                                        ? Colors.red
+                                        : (isDark
+                                            ? Colors.white
+                                            : Colors.black87),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TrustBadge(status: trust, isPill: true),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${user.gender} • ${user.location} • ${user.email}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (user.bio.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              user.bio,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? Colors.white70
+                                    : Colors.black54,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                          if (user.tags.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: user.tags
+                                  .take(4)
+                                  .map(
+                                    (t) => Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppConstants.primaryPink
+                                            .withValues(alpha: 0.1),
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        t,
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppConstants.primaryPink,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(growable: false),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+
+                    // Upgrade Trust Button
+                    PopupMenuButton<String>(
+                      tooltip: 'Change Trust Level',
+                      initialValue: trust,
+                      onSelected: (lvl) async {
+                        setState(() {
+                          _customTrustLevels[user.id] = lvl;
+                        });
+                        if (firebaseRepo != null) {
+                          try {
+                            await firebaseRepo.updateUserTrustLevel(
+                              user.id,
+                              lvl,
+                            );
+                          } catch (_) {}
+                        }
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content:
+                                Text('Updated ${user.name} trust to $lvl'),
+                          ),
+                        );
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'VERIFIED',
+                          child: Text('Set: VERIFIED'),
+                        ),
+                        PopupMenuItem(
+                          value: 'HIGH TRUST',
+                          child: Text('Set: HIGH TRUST'),
+                        ),
+                        PopupMenuItem(
+                          value: 'LOW TRUST',
+                          child: Text('Set: LOW TRUST'),
+                        ),
+                      ],
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              AppConstants.primaryPink.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppAssetIcon(AppIcons.security, size: 14),
+                            SizedBox(width: 4),
+                            Text(
+                              'Trust Badge',
+                              style: TextStyle(
+                                color: AppConstants.primaryPink,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+
+                    // Ban / Unban Toggle Button
+                    ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          if (isBanned) {
+                            _bannedUserIds.remove(user.id);
+                          } else {
+                            _bannedUserIds.add(user.id);
+                          }
+                        });
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isBanned ? Colors.green : Colors.redAccent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        isBanned ? 'Unban' : 'Ban User',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Delete User Button
+                    IconButton(
+                      tooltip: 'Delete User',
+                      onPressed: () => _confirmDeleteUser(
+                        context,
+                        user,
+                        firebaseRepo: firebaseRepo,
+                      ),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Colors.redAccent,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmDeleteUser(
+    BuildContext context,
+    UserProfile user, {
+    FirebaseAuthRepository? firebaseRepo,
+  }) async {
+    final currentAdminId = context.read<AuthProvider>().currentUser?.id;
+    if (user.id == currentAdminId || user.isAdmin) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Admin accounts cannot be deleted here.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Delete User?',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Remove ${user.name} (${user.email}) from the Firestore users collection?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    if (firebaseRepo != null) {
+      try {
+        await firebaseRepo.deleteUser(user.id);
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete user: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+        return;
+      }
+    }
+
+    setState(() {
+      _deletedUserIds.add(user.id);
+      _firestoreUsers = _firestoreUsers
+          ?.where((u) => u.id != user.id)
+          .toList(growable: false);
+    });
+
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted ${user.name} from users collection.'),
+      ),
     );
   }
 }

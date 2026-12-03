@@ -1,11 +1,14 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/chat_repository.dart';
+import 'data/repositories/firebase_auth_repository.dart';
 import 'data/repositories/profile_repository.dart';
 import 'data/repositories/wallet_repository.dart';
+import 'firebase_options.dart';
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/providers/chat_provider.dart';
 import 'presentation/providers/connections_provider.dart';
@@ -15,17 +18,25 @@ import 'presentation/providers/theme_provider.dart';
 import 'presentation/providers/wallet_provider.dart';
 import 'presentation/screens/main_navigation_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const HeartLinkApp());
 }
 
 class HeartLinkApp extends StatelessWidget {
-  const HeartLinkApp({super.key});
+  final AuthRepository? authRepositoryOverride;
+
+  const HeartLinkApp({super.key, this.authRepositoryOverride});
 
   @override
   Widget build(BuildContext context) {
-    final authRepository = MockAuthRepository();
+    final AuthRepository authRepository = authRepositoryOverride ??
+        (Firebase.apps.isNotEmpty
+            ? FirebaseAuthRepository()
+            : MockAuthRepository());
     final profileRepository = MockProfileRepository();
     final chatRepository = MockChatRepository();
     final walletRepository = MockWalletRepository();

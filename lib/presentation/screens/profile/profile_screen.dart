@@ -99,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '📍 ${user.location}',
+                    '📍 ${user.location} • ${user.gender}',
                     style: TextStyle(
                       fontSize: 14,
                       color: isDark ? Colors.white70 : Colors.black54,

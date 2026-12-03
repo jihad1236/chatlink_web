@@ -13,8 +13,12 @@ abstract class AuthRepository {
     required String password,
     required int age,
     required String gender,
+    String location = 'Delhi',
+    String? bio,
+    List<String>? tags,
   });
   Future<UserProfile> updateProfile(UserProfile updatedProfile);
+  Future<void> sendPasswordResetEmail(String email);
   Future<void> logout();
 }
 
@@ -85,19 +89,27 @@ class MockAuthRepository implements AuthRepository {
     required String password,
     required int age,
     required String gender,
+    String location = 'Delhi',
+    String? bio,
+    List<String>? tags,
   }) async {
+    final trimmedBio = bio?.trim();
     final newUser = UserProfile(
       id: 'user_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
       email: email.trim(),
       age: age,
-      bio: 'New HeartLink member looking for meaningful connections.',
-      location: 'Delhi',
+      bio: (trimmedBio != null && trimmedBio.isNotEmpty)
+          ? trimmedBio
+          : 'New HeartLink member looking for meaningful connections.',
+      location: location,
       imagePath: 'https://images.pexels.com/photos/28943474/pexels-photo-28943474/free-photo-of-elegant-woman-in-orange-sari-with-traditional-attire.jpeg?auto=compress&cs=tinysrgb&w=600',
       verificationStatus: 'Pending Verification',
       trustLevel: 'LOW TRUST',
       gender: gender,
-      tags: ['Verified Seeker', 'Friendly'],
+      tags: (tags != null && tags.isNotEmpty)
+          ? tags
+          : ['Verified Seeker', 'Friendly'],
       isOnline: true,
       role: UserRole.user,
     );
@@ -116,6 +128,13 @@ class MockAuthRepository implements AuthRepository {
   Future<UserProfile> updateProfile(UserProfile updatedProfile) async {
     _currentUser = updatedProfile;
     return _currentUser!;
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    if (!email.contains('@')) {
+      throw Exception('Please enter a valid email address.');
+    }
   }
 
   @override
