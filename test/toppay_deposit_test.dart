@@ -176,8 +176,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('TopPay Payment System'), findsOneWidget);
-    expect(find.text('FIXED'), findsOneWidget);
+    expect(find.text('Deposit with INR'), findsOneWidget);
     expect(find.byType(DropdownButton<String>), findsNothing);
   });
 
@@ -195,7 +194,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Withdraw INR (TopPay)'), findsOneWidget);
+    expect(find.text('Withdraw INR'), findsOneWidget);
     expect(find.text('UPI VPA Address'), findsOneWidget);
 
     await tester.tap(find.text('Bank Account'));
@@ -248,7 +247,7 @@ void main() {
     expect(find.text('Payment Initiated!'), findsOneWidget);
     expect(find.text('PAY1578103838058364928'), findsOneWidget);
     expect(find.text('6205359710@nyes'), findsOneWidget);
-    expect(find.text('Open TopPay Payment Page'), findsOneWidget);
+    expect(find.text('Open Payment Page'), findsOneWidget);
     expect(find.byIcon(Icons.copy_rounded), findsNWidgets(4));
   });
 }

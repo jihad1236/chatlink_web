@@ -279,7 +279,7 @@ class _WalletScreenState extends State<WalletScreen> {
             colors: [Color(0xFF00B0FF), Color(0xFF00E676)],
           ),
           title: 'Deposit',
-          subtitle: 'TopPay INR',
+          subtitle: 'Instant INR',
           onTap: () => TopPayDepositDialog.show(context),
         ),
         _buildActionButton(

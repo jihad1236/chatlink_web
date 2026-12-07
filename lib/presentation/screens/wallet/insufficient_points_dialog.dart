@@ -102,7 +102,7 @@ class InsufficientPointsDialog extends StatelessWidget {
             TopPayDepositDialog.show(context);
           },
           icon: const Icon(Icons.flash_on_rounded, size: 16, color: Colors.white),
-          label: const Text('TopPay Deposit (₹)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: const Text('Deposit Points (₹)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppConstants.primaryPink,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

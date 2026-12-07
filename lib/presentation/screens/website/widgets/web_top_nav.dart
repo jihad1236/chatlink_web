@@ -398,7 +398,7 @@ class WebTopNav extends StatelessWidget {
               const SizedBox(width: 8),
               Consumer<WalletProvider>(
                 builder: (_, w, _) =>
-                    Text('Wallet & TopPay (${w.pointsBalance} Pts)'),
+                    Text('Wallet & Points (${w.pointsBalance} Pts)'),
               ),
             ],
           ),

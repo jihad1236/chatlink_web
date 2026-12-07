@@ -228,7 +228,7 @@ class MockWalletRepository implements WalletRepository {
       0,
       WalletTransaction(
         id: 'tx_payout_${DateTime.now().millisecondsSinceEpoch}',
-        title: 'Withdraw via TopPay ($channel)',
+        title: 'Withdraw ($channel)',
         description:
             'Payout ₹${inrAmount.toStringAsFixed(inrAmount == inrAmount.roundToDouble() ? 0 : 2)} INR ($points Pts)',
         points: -points,

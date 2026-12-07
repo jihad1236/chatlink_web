@@ -244,7 +244,7 @@ class _TopPayWithdrawDialogState extends State<TopPayWithdrawDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Withdraw INR (TopPay)',
+                            'Withdraw INR',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
@@ -422,7 +422,7 @@ class _TopPayWithdrawDialogState extends State<TopPayWithdrawDialog> {
                             ),
                           )
                         : Text(
-                            'Withdraw via TopPay (${_payType == '1' ? 'Bank' : 'UPI'})',
+                            'Withdraw (${_payType == '1' ? 'Bank' : 'UPI'})',
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,

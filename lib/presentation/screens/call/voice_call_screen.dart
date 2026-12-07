@@ -152,7 +152,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
               color: Colors.white,
             ),
             label: const Text(
-              'TopPay Deposit',
+              'Deposit Points',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

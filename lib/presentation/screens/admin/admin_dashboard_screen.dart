@@ -836,7 +836,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       color: Colors.green, size: 22),
                   SizedBox(width: 8),
                   Text(
-                    'TopPay Merchant Gateway & Orders',
+                    'Payment Gateway & Orders',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -850,7 +850,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.refresh_rounded),
-                tooltip: 'Refresh TopPay Balance & Orders',
+                tooltip: 'Refresh Gateway Balance & Orders',
               ),
             ],
           ),

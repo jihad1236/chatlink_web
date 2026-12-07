@@ -146,7 +146,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
               color: Colors.white,
             ),
             label: const Text(
-              'TopPay Deposit',
+              'Deposit Points',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -478,7 +478,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Text(
-                              '+ TopPay',
+                              '+ Deposit',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,

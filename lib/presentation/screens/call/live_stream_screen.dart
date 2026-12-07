@@ -133,7 +133,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
               TopPayDepositDialog.show(context);
             },
             icon: const Icon(Icons.account_balance_wallet_rounded, size: 16, color: Colors.white),
-            label: const Text('TopPay Deposit', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            label: const Text('Deposit Points', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(backgroundColor: AppConstants.primaryPink),
           ),
         ],
@@ -146,7 +146,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
     if (wallet.pointsBalance < pointsCost) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Not enough points to send $giftName ($pointsCost Pts). Deposit via TopPay!'),
+          content: Text('Not enough points to send $giftName ($pointsCost Pts). Deposit now!'),
           action: SnackBarAction(label: 'Deposit', onPressed: () => TopPayDepositDialog.show(context)),
         ),
       );

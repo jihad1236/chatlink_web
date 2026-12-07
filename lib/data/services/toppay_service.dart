@@ -248,7 +248,7 @@ class TopPayService {
       final msg =
           decoded['message'] ?? decoded['error'] ?? 'HTTP ${response.statusCode}';
       if (toppayCode != null) {
-        throw Exception('$msg (TopPay code: $toppayCode)');
+        throw Exception('$msg (Gateway code: $toppayCode)');
       }
       throw Exception('Payment request failed: $msg');
     }
