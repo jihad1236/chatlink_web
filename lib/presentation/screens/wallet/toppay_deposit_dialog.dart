@@ -357,11 +357,6 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                 // Dialog Header
                 Row(
                   children: [
-                    Image.asset(
-                      "assets/icons/toppay.png",
-                      width: 40,
-                      height: 40,
-                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -744,81 +739,8 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                   ),
                 ],
 
-                const SizedBox(height: 14),
-                const Text(
-                  'Payment Gateway',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 8),
-
-                // Fixed TopPay Payment System (no other options)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF241538)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppConstants.primaryPink.withValues(alpha: 0.45),
-                      width: 1.4,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        "assets/icons/toppay.png",
-                        width: 40,
-                        height: 40,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'TopPay Payment System',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                            Text(
-                              'Instant UPI & Checkout Gateway',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark ? Colors.white60 : Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'FIXED',
-                          style: TextStyle(
-                            color: Colors.green,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 if (_apiError != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 5),
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
@@ -999,7 +921,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
             Text(
               _walletCredited
                   ? '+$_submittedPoints Points Credited to Wallet'
-                  : 'Complete payment on TopPay for +$_submittedPoints Points',
+                  : 'Complete payment on +$_submittedPoints Points',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppConstants.primaryPink,
@@ -1048,8 +970,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                   const SizedBox(height: 6),
                   _buildReceiptRow('Status:', statusText),
                   const SizedBox(height: 6),
-                  _buildReceiptRow('Payment Gateway:', _fixedPaymentMethod),
-                  const SizedBox(height: 6),
+
                   _buildReceiptRow(
                     'Calling Talk Time:',
                     '≈ $_submittedMinutes mins (100 Pts/min)',
@@ -1093,7 +1014,7 @@ class _TopPayDepositDialogState extends State<TopPayDepositDialog> {
                     size: 18,
                   ),
                   label: const Text(
-                    'Open TopPay Payment Page',
+                    'Open Payment Page',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
